@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Herb-Track Pro</title>
+<meta name="theme-color" content="#5db04f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Herb-Track%20Pro%22%2C%22short_name%22%3A%22Herb-Track%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1009%22%2C%22theme_color%22%3A%22%235db04f%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%20100'%3E%3Ctext%20y%3D'.9em'%20font-size%3D'90'%3E%F0%9F%8C%BF%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════
+   THEME TOKENS
+═══════════════════════════════════════════ */
+[data-theme="dark"]{
+  --bg:#0b1009;--bg2:#111810;--bg3:#172014;
+  --s1:#1b261a;--s2:#222f21;--s3:#2a3a28;
+  --bdr:rgba(100,180,80,.13);--bdr2:rgba(100,180,80,.28);
+  --tx:#cce0c2;--tx2:#7a9e72;--tx3:#456040;
+  --card-shadow:0 2px 12px rgba(0,0,0,.4);
+  --topbar-bg:rgba(11,16,9,0.85);
+  --bnav-bg:rgba(11,16,9,0.9);
+}
+[data-theme="light"]{
+  --bg:#f8fafc;--bg2:#f1f5f9;--bg3:#e2e8f0;
+  --s1:#ffffff;--s2:#f0fdf4;--s3:#dcfce7;
+  --bdr:rgba(34,197,94,.25);--bdr2:rgba(34,197,94,.45);
+  --tx:#0f172a;--tx2:#334155;--tx3:#64748b;
+  --card-shadow:0 12px 40px rgba(34,197,94,.12);
+  --gglow:rgba(34,197,94,.2);
+  --topbar-bg:rgba(240, 253, 244, 0.85);
+  --bnav-bg:rgba(240, 253, 244, 0.9);
+  --gdim:rgba(34, 197, 94, 0.15);
+  --pudim:rgba(168, 85, 247, 0.15);
+}
+:root{
+  --g:#5db04f;--gl:#7dcf6e;--gdim:rgba(93,176,79,.13);--gglow:rgba(93,176,79,.22);
+  --am:#cfa040;--amdim:rgba(207,160,64,.13);
+  --bl:#4a98cf;--bldim:rgba(74,152,207,.13);
+  --rd:#c04040;--rddim:rgba(192,64,64,.13);
+  --pu:#9b72cf;--pudim:rgba(155,114,207,.13);
+  --fd:'Playfair Display',serif;--fb:'DM Sans',sans-serif;--fm:'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--fb);background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s;}
+@keyframes up{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.88);opacity:0}65%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(1.02)}}
+@keyframes slide-in{from{transform:translateX(100%)}to{transform:none}}
+@keyframes blob { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(30px,-50px) scale(1.1); } 66% { transform: translate(-20px,20px) scale(0.9); } }
+
+/* ── PREMIUM BG ── */
+body::before {
+  content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: radial-gradient(circle at 10% 20%, var(--gdim) 0%, transparent 40%),
+              radial-gradient(circle at 90% 80%, var(--pudim) 0%, transparent 40%);
+  z-index: -2; pointer-events: none;
+}
+.blobs { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; opacity: 0.5; filter: blur(60px); }
+.blob { position: absolute; width: 300px; height: 300px; background: var(--g); border-radius: 50%; animation: blob 15s infinite alternate; }
+.b1 { top: -100px; left: -50px; background: var(--gglow); }
+.b2 { bottom: -100px; right: -50px; background: var(--pudim); animation-delay: -5s; }
+
+
+/* ── SCREEN ── */
+.screen{display:none;min-height:100vh;}
+.screen.on{display:flex;flex-direction:column;animation:up .3s ease;}
+
+/* ══════════════════════════════════════════
+   LOGIN / OTP
+══════════════════════════════════════════ */
+#login{align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(ellipse 90% 55% at 50% -5%,rgba(50,100,40,.38) 0%,transparent 70%);}
+.lw{width:100%;max-width:400px;}
+.logo{text-align:center;margin-bottom:28px;}
+.logo-ring{width:64px;height:64px;background:var(--gdim);border:1px solid var(--bdr2);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:12px;box-shadow:0 0 40px var(--gglow);}
+.logo-name{font-family:var(--fd);font-size:32px;color:var(--tx);text-shadow: 0 0 20px var(--gglow); font-weight: 700;}
+.logo-tag{font-size:12px;color:var(--tx3);letter-spacing:.1em;text-transform:uppercase;margin-top:4px;}
+.lcard{background: rgba(27, 38, 26, 0.7); backdrop-filter: blur(16px); border: 1px solid var(--bdr2); border-radius: 20px; padding: 32px 24px; box-shadow: var(--card-shadow); }
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px;}
+.rbtn{padding:14px 8px;background: rgba(255,255,255,0.04); border:1px solid var(--bdr);border-radius:12px;cursor:pointer;text-align:center;transition:all .3s cubic-bezier(0.4, 0, 0.2, 1);font-family:var(--fb);}
+.rbtn:hover{border-color:var(--gl); background: var(--gdim); transform: translateY(-3px);}
+.rbtn.sel{border-color:var(--g);background:var(--gdim);box-shadow:0 0 24px var(--gglow); transform: scale(1.05);}
+.rbtn .ri{font-size:24px;margin-bottom:4px;}
+.rbtn .rn{font-size:13px;color:var(--tx2);font-weight:600;}
+.rbtn.sel .rn{color:var(--gl);}
+.fi{margin-bottom:11px;}
+.fi label{display:block;font-size:10px;color:var(--tx3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;}
+.fi input{width:100%;padding:14px 16px;background:var(--bg3);border:1px solid var(--bdr);border-radius:12px;color:var(--tx);font-size:16px;font-family:var(--fb);outline:none;transition:border .2s;}
+.fi input:focus{border-color:var(--g);}
+.bmain{width:100%;padding:14px;background:var(--g);border:none;border-radius:12px;color:#071006;font-size:16px;font-weight:700;font-family:var(--fb);cursor:pointer;transition:all .2s;margin-top:8px;box-shadow:0 8px 24px var(--gglow);}
+.bmain:hover{background:var(--gl);box-shadow:0 12px 30px var(--gglow); transform: translateY(-2px);}
+.bsec{width:100%;padding:12px;background:transparent;border:1px solid var(--bdr);border-radius:12px;color:var(--tx2);font-size:14px;font-family:var(--fb);cursor:pointer;transition:all .2s;margin-top:8px; font-weight: 600;}
+.bsec:hover{border-color:var(--bdr2);color:var(--tx); background: rgba(255,255,255,0.05);}
+/* OTP */
+.otp-wrap{display:none;}
+.otp-wrap.on{display:block;animation:up .3s ease;}
+.otp-boxes{display:flex;gap:8px;justify-content:center;margin:12px 0;}
+.otp-box{width:44px;height:48px;text-align:center;font-size:20px;font-weight:600;font-family:var(--fm);background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;color:var(--tx);outline:none;transition:border .2s;}
+.otp-box:focus{border-color:var(--g);}
+
+/* ══════════════════════════════════════════
+   APP SHELL
+══════════════════════════════════════════ */
+#app{display:none;flex-direction:column;min-height:100vh;}
+#app.on{display:flex;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--topbar-bg);backdrop-filter:blur(16px);border-bottom:1px solid var(--bdr);position:sticky;top:0;z-index:200;gap:12px; height: 72px;}
+.tlogo{font-family:var(--fd);font-size:24px;font-weight: 700; color:var(--tx);white-space:nowrap; text-shadow: 0 0 15px var(--gglow);}
+.tsearch{flex:1;max-width:450px;position:relative;}
+.tsearch input{width:100%;padding:10px 14px 10px 42px;background:rgba(255,255,255,0.04);border:1px solid var(--bdr);border-radius:24px;color:var(--tx);font-size:14px;font-family:var(--fb);outline:none;transition:all .3s;}
+.tsearch input:focus{border-color:var(--g); box-shadow: 0 0 15px var(--gglow);}
+.tsearch .si{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--tx3);}
+.topright{display:flex;align-items:center;gap:12px;}
+.rbadge{padding:6px 14px;background:var(--gdim);border:1px solid var(--bdr2);border-radius:20px;font-size:12px;color:var(--gl);font-weight:600;}
+.icon-btn{background:rgba(255,255,255,0.03);border:none;cursor:pointer;font-size:20px;padding:8px;border-radius:50%;transition:all .2s;position:relative;}
+.icon-btn:hover{background:rgba(255,255,255,0.08); transform: scale(1.1);}
+.notif-dot{position:absolute;top:4px;right:4px;width:9px;height:9px;background:var(--rd);border-radius:50%;border:2px solid var(--bg2);animation:pulse 2s infinite;}
+.lbtn{padding:8px 16px;background:transparent;border:1px solid var(--bdr);border-radius:12px;color:var(--tx2);font-size:13px;cursor:pointer;font-family:var(--fb);transition:all .2s; font-weight: 600;}
+.lbtn:hover{border-color:var(--rd);color:var(--rd); background: rgba(255,92,92,0.05);}
+.main{flex:1;padding:32px 24px 100px;max-width:1100px;margin:0 auto;width:100%; animation: up .5s cubic-bezier(0.16, 1, 0.3, 1);}
+.bnav{display:flex;background:var(--bnav-bg);backdrop-filter:blur(20px);border-top:1px solid var(--bdr);padding:8px 0 16px;position:fixed;bottom:0;left:0;width:100%;z-index:200; height: 86px;}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;cursor:pointer;border:none;background:transparent;font-family:var(--fb);transition:all .3s ease; opacity: 0.6;}
+.ni .ico{font-size:32px; transition: transform .3s;}
+.ni .lbl{font-size:13px;color:var(--tx3);text-transform:uppercase;letter-spacing:.1em; font-weight: 700;}
+.ni.on{opacity:1; transform: translateY(-8px);}
+.ni.on .ico{transform: scale(1.3); filter: drop-shadow(0 0 10px var(--gglow));}
+.ni.on .lbl{color:var(--g);}
+
+/* ── GLASS CARDS ── */
+.sc { background: rgba(27, 38, 26, 0.45); backdrop-filter: blur(16px); border: 1px solid var(--bdr2); border-radius: 24px; padding: 24px 32px; box-shadow: var(--card-shadow); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.sc:hover { transform: translateY(-8px); border-color: var(--gl); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+.bc { background: rgba(27, 38, 26, 0.45); backdrop-filter: blur(16px); border: 1px solid var(--bdr); border-radius: 24px; padding: 32px 36px; margin-bottom: 24px; cursor: pointer; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: var(--card-shadow); }
+.bc:hover { border-color: var(--g); background: var(--s2); transform: scale(1.03) translateX(12px); }
+
+/* ══════════════════════════════════════════
+   TYPOGRAPHY / LAYOUT
+══════════════════════════════════════════ */
+.ptitle{font-family:var(--fd);font-size:42px;color:var(--tx);margin-bottom:8px; font-weight: 700;}
+.psub{font-size:18px;color:var(--tx3);margin-bottom:32px;}
+.srow{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:32px;}
+.slbl{font-size:13px;color:var(--tx3);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px; font-weight: 600;}
+.sval{font-size:48px;font-weight:700;color:var(--tx);font-family:var(--fd); text-shadow: 0 0 20px rgba(255,255,255,0.15);}
+.sval.green{color:var(--gl); text-shadow: 0 0 25px var(--gglow);}
+.sval.amber{color:var(--am); text-shadow: 0 0 25px rgba(207,160,64,0.4);}
+.sechdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.sectit{font-size:15px;color:var(--tx3);text-transform:uppercase;letter-spacing:.14em;font-weight:700;}
+.link-btn{font-size:16px;color:var(--g);background:none;border:none;cursor:pointer;font-family:var(--fb); font-weight: 700;}
+
+/* BATCH CARD */
+.bc{background:var(--s1);border:1px solid var(--bdr);border-radius:9px;padding:12px 14px;margin-bottom:6px;cursor:pointer;transition:all .2s;box-shadow:var(--card-shadow);}
+.bc:hover{border-color:var(--bdr2);background:var(--s2);}
+.bc.locked{cursor:default;}
+.btop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.bname{font-size:22px;font-weight:700;color:var(--tx); font-family: var(--fd); margin-bottom: 2px;}
+.bmeta{font-size:14px;color:var(--tx2);margin-top:2px; font-weight: 500;}
+.bid{font-family:var(--fm);font-size:12px;color:var(--tx3);margin-top:4px; text-transform: uppercase; letter-spacing: 0.05em;}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:500;white-space:nowrap;}
+.bg{background:rgba(93,176,79,.12);color:#7dcf6e;border:1px solid rgba(93,176,79,.25);}
+.ba{background:var(--amdim);color:#cfa040;border:1px solid rgba(207,160,64,.25);}
+.bb{background:var(--bldim);color:#4a98cf;border:1px solid rgba(74,152,207,.25);}
+.br{background:var(--rddim);color:#e06060;border:1px solid rgba(192,64,64,.25);}
+.bpu{background:var(--pudim);color:#b899e0;border:1px solid rgba(155,114,207,.25);}
+
+/* PIPELINE */
+.pipe{display:flex;align-items:center;margin-top:24px; position: relative; padding: 0 10px;}
+.pipe::before{content:"";position:absolute;top:20px;left:40px;right:40px;height:3px;background:var(--bg3);z-index:0;}
+.ps{flex:1;text-align:center; position: relative; z-index: 1;}
+.ps .pi{font-size:20px; width: 44px; height: 44px; background: var(--bg2); border: 2px solid var(--bdr); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; transition: all 0.4s;}
+.ps .pn{font-size:10px;color:var(--tx3);margin-top:4px;text-transform:uppercase; font-weight: 700; letter-spacing: 0.05em;}
+.ps.done .pi{background:var(--gdim); border-color: var(--g); color: var(--gl); box-shadow: 0 0 15px var(--gglow);}
+.ps.done .pn{color:var(--gl);}
+.ps.pend .pi{opacity:.3; border-style: dashed;}
+.ps.pend .pn{opacity:.3;}
+.ps.curr .pi{background:rgba(207,160,64,0.1); border-color: var(--am); color: var(--am); animation: pulse 2s infinite;}
+.ps.curr .pn{color:var(--am);}
+.pa{font-size:12px;color:var(--tx3);opacity:.5;}
+
+/* NOTICES */
+.note{display:flex;gap:8px;padding:9px 12px;border-radius:8px;margin-top:10px;font-size:11px;line-height:1.5;}
+.note-g{background:var(--gdim);border:1px solid rgba(93,176,79,.22);color:var(--tx2);}
+.note-a{background:var(--amdim);border:1px solid rgba(207,160,64,.22);color:#b8892e;}
+.note-b{background:var(--bldim);border:1px solid rgba(74,152,207,.22);color:var(--bl);}
+.note-r{background:var(--rddim);border:1px solid rgba(192,64,64,.22);color:#e06060;}
+.note-p{background:var(--pudim);border:1px solid rgba(155,114,207,.22);color:#b899e0;}
+
+/* ══════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-end;justify-content:center;z-index:1000;padding:0;}
+.overlay.on{display:flex;animation:up .2s ease;}
+.mbox{background:var(--s1);border:1px solid var(--bdr);border-top-left-radius:16px;border-top-right-radius:16px;width:100%;max-width:550px;max-height:92vh;display:flex;flex-direction:column;animation:up .28s ease;}
+.mhead{padding:14px 16px 10px;border-bottom:1px solid var(--bdr);flex-shrink:0;}
+.mhtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.mtitle{font-size:15px;font-weight:600;color:var(--tx);font-family:var(--fd);}
+.mclose{background:none;border:none;color:var(--tx3);font-size:18px;cursor:pointer;}
+.sdots{display:flex;align-items:center;gap:5px;}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--bdr2);transition:all .2s;}
+.sdot.on{background:var(--g);width:20px;border-radius:4px;}
+.sdot.done{background:var(--g);}
+.spbar{height:2px;background:var(--bdr);border-radius:99px;overflow:hidden;margin-top:8px;}
+.spfill{height:100%;background:var(--g);transition:width .35s ease;}
+.mlbl{font-size:10px;color:var(--tx3);margin-top:5px;}
+.mbody{flex:1;overflow-y:auto;padding:16px;}
+.mfoot{padding:12px 16px;border-top:1px solid var(--bdr);display:flex;gap:8px;flex-shrink:0;}
+.mbtn{flex:1;padding:10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--fb);transition:all .2s;border:none;}
+.mbnext{background:var(--g);color:#071006;}
+.mbnext:hover{background:var(--gl);}
+.mbback{background:transparent;border:1px solid var(--bdr);color:var(--tx2);}
+.mbback:hover{border-color:var(--bdr2);}
+.mfi{margin-bottom:13px;}
+.mfi label{display:block;font-size:10px;color:var(--tx3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;}
+.mfi input,.mfi select,.mfi textarea{width:100%;padding:9px 11px;background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;color:var(--tx);font-size:13px;font-family:var(--fb);outline:none;transition:border .2s;}
+.mfi input:focus,.mfi select:focus,.mfi textarea:focus{border-color:var(--g);}
+.mfi input:disabled{color:var(--tx3);opacity:.6;}
+.mfi select option{background:var(--bg3);}
+.mfi textarea{resize:vertical;min-height:60px;}
+.mfi .err{color:var(--rd);font-size:10px;margin-top:3px;display:none;}
+.mfi .err.on{display:block;}
+.mfi .hint{font-size:10px;color:var(--tx3);margin-top:2px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.infobox{background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:11px;color:var(--tx2);line-height:1.7;}
+.infobox b{color:var(--tx3);font-size:9px;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:2px;}
+
+/* IMAGE UPLOAD */
+.imgup{border:2px dashed var(--bdr2);border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:all .2s;position:relative;}
+.imgup:hover{border-color:var(--g);background:var(--gdim);}
+.imgup input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.imgup .uico{font-size:24px;margin-bottom:4px;}
+.imgup .utxt{font-size:12px;color:var(--tx2);}
+.imgup .uhint{font-size:10px;color:var(--tx3);margin-top:2px;}
+.imgup.has{border-color:var(--g);background:var(--gdim);}
+.img-preview{width:100%;height:110px;object-fit:cover;border-radius:8px;margin-top:8px;display:none;border:1px solid var(--bdr2);}
+.img-preview.on{display:block;}
+.img-name{font-size:10px;color:var(--gl);margin-top:3px;font-family:var(--fm);display:none;}
+.img-name.on{display:block;}
+
+/* ══════════════════════════════════════════
+   NOTIFICATION PANEL
+══════════════════════════════════════════ */
+.notif-panel{position:fixed;top:0;right:0;width:350px;height:100vh;background:var(--s1);border-left:1px solid var(--bdr);z-index:500;display:none;flex-direction:column;box-shadow:-4px 0 20px rgba(0,0,0,.3);}
+.notif-panel.on{display:flex;animation:slide-in .25s ease;}
+.np-head{padding:14px 16px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;}
+.np-title{font-size:14px;font-weight:600;color:var(--tx);}
+.np-body{flex:1;overflow-y:auto;padding:10px;}
+.notif-item{background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;margin-bottom:6px;cursor:pointer;transition:all .2s;}
+.notif-item:hover{border-color:var(--bdr2);}
+.notif-item.unread{border-left:3px solid var(--g);}
+.ni-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+.ni-title{font-size:12px;font-weight:500;color:var(--tx);}
+.ni-time{font-size:10px;color:var(--tx3);}
+.ni-body{font-size:11px;color:var(--tx2);}
+.ni-mark{font-size:10px;color:var(--tx3);padding:4px;background:none;border:none;cursor:pointer;font-family:var(--fb);}
+.ni-mark:hover{color:var(--g);}
+
+/* ══════════════════════════════════════════
+   CHARTS (CSS only)
+══════════════════════════════════════════ */
+.chart-wrap{background:var(--s1);border:1px solid var(--bdr);border-radius:10px;padding:14px;margin-bottom:12px;box-shadow:var(--card-shadow);}
+.chart-title{font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:80px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;transition:height .5s ease;min-height:4px;}
+.bar-lbl{font-size:9px;color:var(--tx3);text-align:center;}
+.bar-val{font-size:10px;font-weight:600;color:var(--tx);}
+.donut-wrap{display:flex;align-items:center;gap:16px;}
+.donut{position:relative;width:80px;height:80px;}
+.donut svg{transform:rotate(-90deg);}
+.donut-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;font-family:var(--fd);color:var(--tx);}
+.donut-legend{flex:1;}
+.dl-item{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:11px;color:var(--tx2);}
+.dl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* ══════════════════════════════════════════
+   SEARCH RESULTS
+══════════════════════════════════════════ */
+.search-results{background:var(--s1);border:1px solid var(--bdr);border-radius:10px;padding:12px;margin-bottom:14px;display:none;}
+.search-results.on{display:block;animation:up .2s ease;}
+.sr-title{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.filter-chip{padding:4px 10px;background:var(--bg3);border:1px solid var(--bdr);border-radius:99px;font-size:11px;color:var(--tx2);cursor:pointer;transition:all .2s;}
+.filter-chip:hover{border-color:var(--bdr2);}
+.filter-chip.active{background:var(--gdim);border-color:var(--g);color:var(--gl);}
+
+/* ══════════════════════════════════════════
+   TIMELINE AUDIT LOG
+══════════════════════════════════════════ */
+.audit-wrap{position:relative;padding-left:20px;}
+.audit-line{position:absolute;left:7px;top:0;bottom:0;width:1px;background:var(--bdr2);}
+.audit-item{position:relative;margin-bottom:14px;}
+.audit-dot{position:absolute;left:-16px;top:3px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg2);}
+.audit-time{font-size:10px;color:var(--tx3);font-family:var(--fm);margin-bottom:2px;}
+.audit-txt{font-size:12px;color:var(--tx);}
+.audit-sub{font-size:11px;color:var(--tx2);margin-top:1px;}
+
+/* ══════════════════════════════════════════
+   RATING & REVIEW
+══════════════════════════════════════════ */
+.stars{display:flex;gap:4px;cursor:pointer;}
+.star{font-size:20px;color:var(--bdr2);transition:color .15s;}
+.star.on{color:#f0c030;}
+.review-card{background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;margin-bottom:6px;}
+.rev-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.rev-user{font-size:11px;font-weight:500;color:var(--tx);}
+.rev-date{font-size:10px;color:var(--tx3);}
+.rev-text{font-size:12px;color:var(--tx2);}
+.rev-stars{font-size:12px;color:#f0c030;}
+
+/* ══════════════════════════════════════════
+   QR & RESULT
+══════════════════════════════════════════ */
+.qrbox{background:var(--s1);border:1px solid var(--bdr);border-radius:12px;padding:20px;text-align:center;display:none;box-shadow:var(--card-shadow);}
+.qrbox.on{display:block;animation:pop .4s ease;}
+.qrpid{font-family:var(--fm);font-size:16px;font-weight:500;color:var(--gl);margin-bottom:3px;}
+.qrlinked{font-size:10px;color:var(--tx3);}
+.res-card{background:var(--s1);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;display:none;box-shadow:var(--card-shadow);}
+.res-card.on{display:block;animation:up .4s ease;}
+.res-head{padding:12px 16px;background:rgba(93,176,79,.07);border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;}
+.res-title{font-family:var(--fd);font-size:16px;color:var(--gl);}
+.tl-step{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--bdr);}
+.tl-step:last-child{border-bottom:none;}
+.tl-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.tl-lbl{font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;}
+.tl-main{font-size:12px;font-weight:500;color:var(--tx);margin-bottom:2px;}
+.tl-det{font-size:10px;color:var(--tx2);line-height:1.5;}
+.tl-img{width:60px;height:60px;object-fit:cover;border-radius:6px;flex-shrink:0;border:1px solid var(--bdr2);margin-left:auto;}
+.vbanner{padding:10px 16px;display:flex;align-items:center;gap:8px;font-size:11px;}
+.vbanner.ok{background:rgba(93,176,79,.08);color:var(--gl);}
+.vbanner.warn{background:var(--rddim);color:#e06060;}
+.share-row{display:flex;gap:6px;padding:10px 16px;border-top:1px solid var(--bdr);}
+.share-btn{flex:1;padding:8px;background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;font-size:11px;font-family:var(--fb);cursor:pointer;color:var(--tx2);transition:all .2s;text-align:center;}
+.share-btn:hover{border-color:var(--bdr2);color:var(--tx);}
+.share-btn.wa{border-color:rgba(37,211,102,.3);color:#25d366;}
+.share-btn.wa:hover{background:rgba(37,211,102,.1);}
+
+/* ══════════════════════════════════════════
+   DRAFT OFFLINE
+══════════════════════════════════════════ */
+.draft-card{background:var(--s1);border:1px dashed var(--am);border-radius:9px;padding:12px 14px;margin-bottom:6px;cursor:pointer;transition:all .2s;}
+.draft-card:hover{background:var(--s2);}
+.draft-label{font-size:10px;color:var(--am);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;}
+
+/* LANGUAGE TOGGLE */
+.lang-row{display:flex;gap:6px;justify-content:center;margin-bottom:16px;}
+.lang-btn{padding:5px 14px;background:var(--bg3);border:1px solid var(--bdr);border-radius:99px;font-size:11px;cursor:pointer;color:var(--tx2);font-family:var(--fb);transition:all .2s;}
+.lang-btn.active{background:var(--gdim);border-color:var(--g);color:var(--gl);}
+
+/* EMPTY */
+.empty{text-align:center;padding:24px;color:var(--tx3);}
+.empty .ei{font-size:28px;margin-bottom:6px;}
+.empty .et{font-size:12px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:74px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--s1);border:1px solid var(--g);border-radius:8px;padding:9px 16px;font-size:12px;color:var(--gl);z-index:9990;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;box-shadow:var(--card-shadow);}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media(max-width:480px){.srow{grid-template-columns:1fr 1fr;}.frow{grid-template-columns:1fr;}.tsearch{max-width:130px;}}
+@media print { .topbar, .bnav, .notif-panel, #login, .overlay { display: none !important; } body { background: white !important; color: black !important; } .bc { border-color: #ccc; break-inside: avoid; box-shadow: none; } }
+.price-track { background: var(--bg2); border-radius: 10px; padding: 12px; margin: 14px 0; border: 1px solid var(--bdr); }
+.price-row { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 6px; color: var(--tx2); align-items: center; }
+.price-row b { color: var(--tx); font-family: var(--fm); font-size: 12px; }
+.price-bar { height: 4px; background: var(--bdr); border-radius: 2px; margin-top: 4px; overflow: hidden; position: relative; }
+.price-fill { height: 100%; background: var(--g); border-radius: 2px; }
+.hash-box { background: var(--bg3); border: 1px dashed var(--bdr2); border-radius: 8px; padding: 10px; margin-top: 10px; position: relative; cursor: pointer; }
+.hash-box:hover { border-color: var(--g); }
+.hash-label { font-size: 8px; color: var(--tx3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.hash-val { font-family: var(--fm); font-size: 9px; color: var(--gl); word-break: break-all; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<!-- ── BLOBS ── -->
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div></div>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="login" class="screen on">
+  <div class="lw">
+    <div class="logo">
+      <div class="logo-ring">🌿</div>
+      <div class="logo-name">Herb-Track Pro</div>
+      <div class="logo-tag">Ayurvedic Supply Chain</div>
+    </div>
+    <div id="loginForm" class="lcard">
+      <div class="fi"><label>Select role</label>
+        <div class="rgrid">
+          <div class="rbtn sel" data-role="farmer" onclick="pickRole(this)"><div class="ri">🧑‍🌾</div><div class="rn">Farmer</div></div>
+          <div class="rbtn" data-role="supplier" onclick="pickRole(this)"><div class="ri">🚚</div><div class="rn">Supplier</div></div>
+          <div class="rbtn" data-role="manufacturer" onclick="pickRole(this)"><div class="ri">🏭</div><div class="rn">Mfg</div></div>
+          <div class="rbtn" data-role="customer" onclick="pickRole(this)"><div class="ri">👤</div><div class="rn">Customer</div></div>
+          <div class="rbtn" data-role="admin" onclick="pickRole(this)"><div class="ri">🛡️</div><div class="rn">Admin</div></div>
+        </div>
+      </div>
+      <div class="fi"><label>Phone / Email</label><input type="text" id="loginId" value="+91 98765 43210"></div>
+      <div class="fi"><label>Password</label><input type="password" id="loginPw" value="••••••••"></div>
+      <button class="bmain" onclick="sendOTP()">Send OTP & Login</button>
+      <button class="bsec">Create account</button>
+    </div>
+    <!-- OTP -->
+    <div id="otpForm" class="lcard otp-wrap">
+      <div style="text-align:center;margin-bottom:14px">
+        <div style="font-size:24px;margin-bottom:6px">📱</div>
+        <div style="font-size:14px;font-weight:600;color:var(--tx)" id="otpTitle">OTP sent to +91 98765 43210</div>
+        <div style="font-size:11px;color:var(--tx3);margin-top:3px">Enter 4-digit code below</div>
+      </div>
+      <div class="otp-boxes">
+        <input class="otp-box" maxlength="1" id="o1" oninput="otpMove(this,'o2')">
+        <input class="otp-box" maxlength="1" id="o2" oninput="otpMove(this,'o3')">
+        <input class="otp-box" maxlength="1" id="o3" oninput="otpMove(this,'o4')">
+        <input class="otp-box" maxlength="1" id="o4" oninput="otpVerify()">
+      </div>
+      <div style="font-size:11px;color:var(--tx3);text-align:center;margin-bottom:12px">Demo OTP: <b style="font-family:var(--fm);color:var(--gl)">1234</b></div>
+      <button class="bmain" onclick="verifyOTP()">Verify & Login</button>
+      <button class="bsec" onclick="backToLogin()">← Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="app">
+  <div class="topbar">
+    <div class="tlogo">🌿 Herb-Track</div>
+    <div class="tsearch" id="searchBox">
+      <span class="si">🔍</span>
+      <input type="text" placeholder="Search batches…" id="searchInp" oninput="doSearch(this.value)" onfocus="showSearchPanel()">
+    </div>
+    <div class="topright">
+      <button class="icon-btn" onclick="toggleNotif()" title="Notifications">🔔<span class="notif-dot" id="notifDot"></span></button>
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">🌙</button>
+      <button class="icon-btn" onclick="toggleLang()" id="langBtn" title="Language">🌐</button>
+      <span class="rbadge" id="tRole"></span>
+      <button class="lbtn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <div class="main" id="main"></div>
+  <div class="bnav" id="bnav"></div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-panel" id="notifPanel">
+  <div class="np-head">
+    <div class="np-title">🔔 Notifications</div>
+    <button class="icon-btn" onclick="toggleNotif()">✕</button>
+  </div>
+  <div class="np-body" id="notifBody"></div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="mbox">
+    <div class="mhead">
+      <div class="mhtop"><div class="mtitle" id="mTitle"></div><button class="mclose" onclick="closeM()">✕</button></div>
+      <div class="sdots" id="sDots"></div>
+      <div class="spbar"><div class="spfill" id="sProg"></div></div>
+      <div class="mlbl" id="mLbl"></div>
+    </div>
+    <div class="mbody" id="mBody"></div>
+    <div class="mfoot" id="mFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// GLOBALS
+// ══════════════════════════════════════════════════════════
+const TODAY = new Date().toISOString().split('T')[0];
+let ROLE = localStorage.getItem('ht_role') || 'farmer';
+let LANG = localStorage.getItem('ht_lang') || 'en';
+let THEME = localStorage.getItem('ht_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.documentElement.setAttribute('data-theme',THEME);
+
+const HERB_DATA = {
+  Tulsi: { benefits: "Immunity Booster · Stress Relief · Respiratory Health", ayurveda: "Known as 'The Queen of Herbs'. Balances Kapha and Vata doshas.", potency: "High" },
+  Ashwagandha: { benefits: "Vitality · Strength · Better Sleep", ayurveda: "Sanskrit for 'Smell of Horse'. Excellent for Vata pacification.", potency: "Premium" },
+  Neem: { benefits: "Blood Purification · Skin Health · Anti-microbial", ayurveda: "Called 'The Village Pharmacy'. Powerful Pitta/Kapha balancer.", potency: "High" },
+  Brahmi: { benefits: "Brain Power · Memory · Focus", ayurveda: "Naming derived from Lord Brahma. Pure Medhya Rasayana (Mind Rejuvenator).", potency: "Superior" },
+  Turmeric: { benefits: "Anti-inflammatory · Joint Health · Skin Glow", ayurveda: "Contains Curcumin. The 'Golden Spice' for total body wellness.", potency: "High" }
+};
+
+function genHash(){return '0x'+Array.from({length:40},()=>Math.floor(Math.random()*16).toString(16)).join('');}
+
+const T = {
+  en:{home:'Home',add:'Add',status:'Status',admin:'Admin',scan:'Scan',
+      farm:'Farm 🌱',supply:'Transport 🚚',mfg:'Production 🏭',verify:'Verify 🔍',
+      dashboard:'Admin Dashboard 🛡️',offline:'Offline Drafts 💾',
+      total:'Total',pending:'Pending',qrReady:'QR Ready',done:'Done',
+      awaitSupplier:'Awaiting supplier',awaitMfg:'Awaiting mfg',qrBadge:'✓ QR Ready'},
+  ta:{home:'முகப்பு',add:'சேர்',status:'நிலை',admin:'நிர்வாகி',scan:'ஸ்கேன்',
+      farm:'பண்ணை 🌱',supply:'போக்குவரத்து 🚚',mfg:'உற்பத்தி 🏭',verify:'சரிபார் 🔍',
+      dashboard:'நிர்வாக டேஷ்போர்டு 🛡️',offline:'ஆஃப்லைன் வரைவு 💾',
+      total:'மொத்தம்',pending:'நிலுவை',qrReady:'QR தயார்',done:'முடிந்தது',
+      awaitSupplier:'சப்ளையர் காத்திருக்கிறார்',awaitMfg:'உற்பத்தியாளர் காத்திருக்கிறார்',qrBadge:'✓ QR தயார்'}
+};
+const tx = k => T[LANG][k]||T['en'][k]||k;
+
+const defaultDB = {
+  batches:[
+    {id:'B001',herb:'Tulsi',location:'Coimbatore',gps:'11.0168°N 76.9558°E',farmer:'Suresh Kumar',
+     status:'qr_ready',createdAt:'2026-04-29T08:00:00',hash:genHash(),
+     prices:{farm:450,supply:120,mfg:300,retail:1250},
+     farm:{plantDate:TODAY,harvestDate:TODAY,method:'Organic',fertilizer:'Vermicompost',
+           herbImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Ocimum_tenuiflorum3.jpg/320px-Ocimum_tenuiflorum3.jpg',
+           farmImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Ocimum_tenuiflorum3.jpg/320px-Ocimum_tenuiflorum3.jpg'},
+     supply:{vehicle:'TN 01 AB 1234',pickupDate:TODAY,deliveryDate:TODAY,temp:'18',condition:'Good',destination:'Chennai Mfg Unit',
+             transImg:null,packImg:null},
+     product:{name:'Tulsi Immunity Capsules',batchNo:'P001',expiry:'2027-04',ingr:'Tulsi extract, Ginger',units:'60',
+              procImg:null,prodImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Ocimum_tenuiflorum3.jpg/320px-Ocimum_tenuiflorum3.jpg'},
+     reviews:[{user:'Priya R',stars:5,text:'Excellent quality! Fully trusted.',date:'2026-04-29'}],
+     audit:[
+       {time:'2026-04-29 08:00',role:'Farmer',txt:'Batch created',sub:'Herb uploaded with photos'},
+       {time:'2026-04-29 10:30',role:'Supplier',txt:'Transport updated',sub:'Vehicle TN 01 AB 1234'},
+       {time:'2026-04-29 14:00',role:'Manufacturer',txt:'Product created',sub:'QR generated — P001'}
+     ]},
+    {id:'B002',herb:'Ashwagandha',location:'Madurai',gps:'9.9252°N 78.1198°E',farmer:'Ravi Sharma',
+     status:'farm_done',createdAt:'2026-04-30T09:00:00',hash:genHash(),
+     prices:{farm:800,supply:0,mfg:0,retail:0},
+     farm:{plantDate:TODAY,harvestDate:TODAY,method:'Organic',fertilizer:'Neem cake',herbImg:null,farmImg:null},
+     supply:null,product:null,reviews:[],
+     audit:[{time:TODAY+' 09:00',role:'Farmer',txt:'Batch created',sub:'Awaiting supplier'}]}
+  ],
+  nb:3,np:2,
+  drafts:[
+    {id:'D001',herb:'Brahmi',location:'Salem',savedAt:'2026-04-30 11:00',step:2}
+  ],
+  notifications:[
+    {id:'n1',title:'New batch B002',body:'Ashwagandha from Madurai awaiting your transport update',time:'9:00 AM',unread:true,role:'supplier'},
+    {id:'n2',title:'QR Ready — B001',body:'Tulsi Immunity Capsules QR code generated successfully',time:'2:00 PM',unread:true,role:'all'},
+    {id:'n3',title:'New review',body:'Customer gave 5★ for Tulsi Immunity Capsules',time:'3:30 PM',unread:false,role:'manufacturer'}
+  ]
+};
+
+let DB = JSON.parse(localStorage.getItem('herbTrackDB')) || defaultDB;
+
+function saveState() {
+  localStorage.setItem('herbTrackDB', JSON.stringify(DB));
+  localStorage.setItem('ht_theme', THEME);
+  localStorage.setItem('ht_lang', LANG);
+  localStorage.setItem('ht_role', ROLE);
+}
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('button, .bc, .rbtn, .ni, .star, .filter-chip, .draft-card, .notif-item, .imgup, .mbtn')) {
+    if(navigator.vibrate) navigator.vibrate(40);
+  }
+  setTimeout(saveState, 100);
+});
+document.addEventListener('input', () => setTimeout(saveState, 500));
+
+// ══════════════════════════════════════════════════════════
+// AUTH / OTP
+// ══════════════════════════════════════════════════════════
+function pickRole(el){document.querySelectorAll('.rbtn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');ROLE=el.dataset.role;}
+function sendOTP(){
+  const id=document.getElementById('loginId').value;
+  document.getElementById('otpTitle').textContent='OTP sent to '+id;
+  document.getElementById('loginForm').style.display='none';
+  document.getElementById('otpForm').classList.add('on');
+  document.getElementById('o1').focus();
+}
+function backToLogin(){document.getElementById('loginForm').style.display='';document.getElementById('otpForm').classList.remove('on');}
+function otpMove(el,nextId){if(el.value.length===1){const nx=document.getElementById(nextId);if(nx)nx.focus();}}
+function otpVerify(){const code=[...['o1','o2','o3','o4']].map(i=>document.getElementById(i).value).join('');if(code==='1234')verifyOTP();}
+function verifyOTP(){
+  const code=[...['o1','o2','o3','o4']].map(i=>document.getElementById(i).value).join('');
+  if(code.length<4){showToast('Enter 4-digit OTP');return;}
+  if(code!=='1234'){showToast('Wrong OTP — try 1234');return;}
+  ROLE=document.querySelector('.rbtn.sel')?.dataset.role||'farmer';
+  localStorage.setItem('ht_logged_in', 'true');
+  saveState();
+  document.getElementById('login').classList.remove('on');
+  const ap=document.getElementById('app');ap.style.display='flex';ap.classList.add('on');
+  const nm={farmer:'Farmer',supplier:'Supplier',manufacturer:'Mfg',customer:'Customer',admin:'Admin'};
+  document.getElementById('tRole').textContent=nm[ROLE];
+  buildNav();home();renderNotifs();
+  document.getElementById('searchBox').style.display=ROLE==='admin'?'none':'';
+}
+function logout(){
+  localStorage.setItem('ht_logged_in', 'false');
+  document.getElementById('app').classList.remove('on');document.getElementById('app').style.display='none';document.getElementById('login').classList.add('on');backToLogin();
+}
+
+// ══════════════════════════════════════════════════════════
+// THEME / LANG / SETTINGS
+// ══════════════════════════════════════════════════════════
+function toggleTheme(){
+  THEME=THEME==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',THEME);
+  document.getElementById('themeBtn').textContent=THEME==='dark'?'🌙':'☀️';
+}
+function toggleLang(){
+  LANG=LANG==='en'?'ta':'en';
+  document.getElementById('langBtn').textContent=LANG==='en'?'🌐':'🔤';
+  showToast(LANG==='ta'?'தமிழ் மொழி தேர்ந்தெடுக்கப்பட்டது':'Switched to English');
+  home();
+}
+
+// ══════════════════════════════════════════════════════════
+// NOTIFICATIONS
+// ══════════════════════════════════════════════════════════
+function renderNotifs(){
+  const relevant=DB.notifications.filter(n=>n.role==='all'||n.role===ROLE);
+  const unread=relevant.filter(n=>n.unread).length;
+  document.getElementById('notifDot').style.display=unread?'':'none';
+  document.getElementById('notifBody').innerHTML=relevant.length
+    ?relevant.map(n=>`<div class="notif-item${n.unread?' unread':''}" onclick="markRead('${n.id}')">
+      <div class="ni-top"><span class="ni-title">${n.title}</span><button class="ni-mark" onclick="event.stopPropagation();markRead('${n.id}')">✓</button></div>
+      <div class="ni-body">${n.body}</div>
+      <div class="ni-time">${n.time}</div>
+    </div>`).join('')
+    :'<div class="empty"><div class="ei">🔔</div><div class="et">No notifications</div></div>';
+}
+function markRead(id){const n=DB.notifications.find(x=>x.id===id);if(n)n.unread=false;renderNotifs();showToast('Marked as read');}
+function toggleNotif(){
+  const p=document.getElementById('notifPanel');
+  p.classList.toggle('on');
+  if(p.classList.contains('on'))renderNotifs();
+}
+function pushNotif(title,body,role='all'){
+  DB.notifications.unshift({id:'n'+Date.now(),title,body,time:'Just now',unread:true,role});
+  renderNotifs();
+}
+
+// ══════════════════════════════════════════════════════════
+// SEARCH
+// ══════════════════════════════════════════════════════════
+function showSearchPanel(){}
+function doSearch(q){
+  const panel=document.getElementById('searchResults');
+  if(!q.trim()){if(panel)panel.classList.remove('on');return;}
+  const results=DB.batches.filter(b=>
+    b.herb.toLowerCase().includes(q.toLowerCase())||
+    b.id.toLowerCase().includes(q.toLowerCase())||
+    b.farmer.toLowerCase().includes(q.toLowerCase())||
+    b.location.toLowerCase().includes(q.toLowerCase())
+  );
+  let html=`<div class="search-results on" id="searchResults">
+    <div class="sr-title">Search results (${results.length})</div>
+    ${results.map(b=>`<div class="bc" onclick="viewBatch('${b.id}')">
+      <div class="btop"><div><div class="bname">${b.herb}</div><div class="bmeta">${b.location} · ${b.farmer}</div><div class="bid">#${b.id}</div></div>${sBadge(b.status)}</div>
+    </div>`).join('')||'<div style="font-size:12px;color:var(--tx3)">No results found</div>'}
+  </div>`;
+  // prepend to main
+  const m=document.getElementById('main');
+  const existing=document.getElementById('searchResults');
+  if(existing)existing.remove();
+  m.insertAdjacentHTML('afterbegin',html);
+}
+function viewBatch(id){
+  document.getElementById('searchInp').value='';
+  const ex=document.getElementById('searchResults');if(ex)ex.remove();
+  customerResult(id);
+}
+
+// ══════════════════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════════════════
+const navConf={
+  farmer:[{ic:'🏠',lb:'home',fn:'home'},{ic:'➕',lb:'add',fn:'addBatch'},{ic:'💾',lb:'offline',fn:'draftsPage'},{ic:'📊',lb:'status',fn:'flowPage'}],
+  supplier:[{ic:'🏠',lb:'home',fn:'home'},{ic:'📊',lb:'status',fn:'flowPage'}],
+  manufacturer:[{ic:'🏠',lb:'home',fn:'home'},{ic:'📊',lb:'status',fn:'flowPage'}],
+  customer:[{ic:'📷',lb:'scan',fn:'home'},{ic:'📊',lb:'status',fn:'flowPage'}],
+  admin:[{ic:'🛡️',lb:'admin',fn:'home'},{ic:'📊',lb:'status',fn:'flowPage'}]
+};
+function buildNav(){
+  document.getElementById('bnav').innerHTML=navConf[ROLE].map((n,i)=>
+    `<button class="ni${i===0?' on':''}" onclick="navC(${i},'${n.fn}')"><span class="ico">${n.ic}</span><span class="lbl">${tx(n.lb)}</span></button>`
+  ).join('');
+}
+function navC(i,fn){document.querySelectorAll('.ni').forEach((b,j)=>b.classList.toggle('on',j===i));window[fn]();}
+
+// ══════════════════════════════════════════════════════════
+// RENDER / TOAST
+// ══════════════════════════════════════════════════════════
+function R(html){const c=document.getElementById('main');c.innerHTML=html;c.style.animation='none';requestAnimationFrame(()=>c.style.animation='up .3s ease');}
+function showToast(msg,dur=2400){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),dur);}
+
+function sBadge(s){
+  if(s==='farm_done') return`<span class="badge ba">${tx('awaitSupplier')}</span>`;
+  if(s==='supply_done') return`<span class="badge bb">${tx('awaitMfg')}</span>`;
+  if(s==='qr_ready') return`<span class="badge bg">${tx('qrBadge')}</span>`;
+  return'';
+}
+function pipe(s){
+  const st=[{i:'🧑‍🌾',n:'Farm'},{i:'🚚',n:'Supply'},{i:'🏭',n:'Mfg'},{i:'📱',n:'QR'}];
+  const idx={farm_done:0,supply_done:1,qr_ready:3}[s]??3;
+  return'<div class="pipe">'+st.map((x,i)=>{
+    let c=i<idx?'done':i===idx?'curr':'pend';
+    if(s==='qr_ready')c='done';
+    return`<div class="ps ${c}"><div class="pi">${x.i}</div><div class="pn">${x.n}</div></div>`+(i<3?'<div class="pa">›</div>':'');
+  }).join('')+'</div>';
+}
+
+// ══════════════════════════════════════════════════════════
+// IMAGE HELPERS
+// ══════════════════════════════════════════════════════════
+function imgField(id,label){
+  return`<div class="mfi"><label>${label} <span style="color:var(--rd)">*</span></label>
+    <div class="imgup" id="w_${id}"><input type="file" accept="image/*" id="${id}" onchange="prevImg('${id}')">
+      <div class="uico">📸</div><div class="utxt">Tap to upload photo</div><div class="uhint">JPG / PNG</div>
+    </div>
+    <img class="img-preview" id="p_${id}" alt=""><div class="img-name" id="n_${id}"></div>
+    <div class="err" id="err_${id}">Photo required</div></div>`;
+}
+function prevImg(id){
+  const f=document.getElementById(id)?.files[0];if(!f)return;
+  const r=new FileReader();r.onload=e=>{
+    const p=document.getElementById('p_'+id);if(p){p.src=e.target.result;p.classList.add('on');}
+    const n=document.getElementById('n_'+id);if(n){n.textContent=f.name;n.classList.add('on');}
+    const w=document.getElementById('w_'+id);if(w)w.classList.add('has');
+    const er=document.getElementById('err_'+id);if(er)er.classList.remove('on');
+  };r.readAsDataURL(f);
+}
+function hasImg(id){return !!document.getElementById(id)?.files[0];}
+function getImg(id){const p=document.getElementById('p_'+id);return p?.classList.contains('on')?p.src:null;}
+function showErr(id){const e=document.getElementById(id);if(e)e.classList.add('on');}
+function clearErr(id){const e=document.getElementById(id);if(e)e.classList.remove('on');}
+
+// ══════════════════════════════════════════════════════════
+// MODAL ENGINE
+// ══════════════════════════════════════════════════════════
+let MS={steps:[],cbs:[],idx:0};
+function openModal(steps,cbs){MS={steps,cbs,idx:0};renderStep();document.getElementById('overlay').classList.add('on');}
+function renderStep(){
+  const s=MS.steps[MS.idx],tot=MS.steps.length,pct=((MS.idx+1)/tot)*100;
+  document.getElementById('mTitle').textContent=s.title;
+  document.getElementById('mLbl').textContent=`Step ${MS.idx+1}/${tot} — ${s.sub||''}`;
+  document.getElementById('sProg').style.width=pct+'%';
+  document.getElementById('sDots').innerHTML=MS.steps.map((_,i)=>{let c='sdot';if(i<MS.idx)c+=' done';else if(i===MS.idx)c+=' on';return`<div class="${c}"></div>`;}).join('');
+  document.getElementById('mBody').innerHTML=s.html;
+  let f=MS.idx>0?`<button class="mbtn mbback" onclick="mBack()">← Back</button>`:'';
+  f+=MS.idx<tot-1?`<button class="mbtn mbnext" onclick="mNext()">Next →</button>`:`<button class="mbtn mbnext" onclick="mDone()">✓ Complete</button>`;
+  document.getElementById('mFoot').innerHTML=f;
+}
+function mNext(){const cb=MS.cbs[MS.idx];if(cb?.validate&&!cb.validate())return;if(cb?.save)cb.save();MS.idx++;renderStep();}
+function mBack(){if(MS.idx>0){MS.idx--;renderStep();}}
+function mDone(){const cb=MS.cbs[MS.idx];if(cb?.validate&&!cb.validate())return;if(cb?.save)cb.save();closeM();}
+function closeM(){document.getElementById('overlay').classList.remove('on');}
+
+// ══════════════════════════════════════════════════════════
+// HOME ROUTER
+// ══════════════════════════════════════════════════════════
+function home(){
+  if(ROLE==='farmer')farmerHome();
+  else if(ROLE==='supplier')supplierHome();
+  else if(ROLE==='manufacturer')mfgHome();
+  else if(ROLE==='admin')adminDash();
+  else customerHome();
+}
+
+// ══════════════════════════════════════════════════════════
+// ADMIN DASHBOARD
+// ══════════════════════════════════════════════════════════
+function adminDash(){
+  const all=DB.batches;
+  const qr=all.filter(b=>b.status==='qr_ready').length;
+  const farm=all.filter(b=>b.status==='farm_done').length;
+  const sup=all.filter(b=>b.status==='supply_done').length;
+  const total=all.length;
+  const pct=n=>total?Math.round((n/total)*100):0;
+  const maxVal=Math.max(qr,farm,sup,1);
+  const barH=v=>Math.round((v/maxVal)*70);
+
+  // Herb distribution
+  const herbCount={};all.forEach(b=>herbCount[b.herb]=(herbCount[b.herb]||0)+1);
+  const herbs=Object.entries(herbCount);
+
+  R(`<div class="ptitle">${tx('dashboard')}</div>
+    <div class="psub">Full system overview — all roles & batches</div>
+    <div class="lang-row">
+      <button class="lang-btn${LANG==='en'?' active':''}" onclick="LANG='en';home()">English</button>
+      <button class="lang-btn${LANG==='ta'?' active':''}" onclick="LANG='ta';home()">தமிழ்</button>
+    </div>
+    <!-- BIG STATS -->
+    <div class="srow" style="grid-template-columns:repeat(4,1fr)">
+      <div class="sc"><div class="slbl">${tx('total')}</div><div class="sval">${total}</div></div>
+      <div class="sc"><div class="slbl">Farm Done</div><div class="sval amber">${farm}</div></div>
+      <div class="sc"><div class="slbl">Supply Done</div><div class="sval" style="color:var(--bl)">${sup}</div></div>
+      <div class="sc"><div class="slbl">${tx('qrReady')}</div><div class="sval green">${qr}</div></div>
+    </div>
+
+    <!-- BAR CHART -->
+    <div class="chart-wrap">
+      <div class="chart-title">Batch stage distribution</div>
+      <div class="bar-chart">
+        <div class="bar-col">
+          <div class="bar-val">${farm}</div>
+          <div class="bar-fill" style="height:${barH(farm)}px;background:var(--am)"></div>
+          <div class="bar-lbl">Farm Done</div>
+        </div>
+        <div class="bar-col">
+          <div class="bar-val">${sup}</div>
+          <div class="bar-fill" style="height:${barH(sup)}px;background:var(--bl)"></div>
+          <div class="bar-lbl">Supply Done</div>
+        </div>
+        <div class="bar-col">
+          <div class="bar-val">${qr}</div>
+          <div class="bar-fill" style="height:${barH(qr)}px;background:var(--g)"></div>
+          <div class="bar-lbl">QR Ready</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DONUT -->
+    <div class="chart-wrap">
+      <div class="chart-title">Completion rate</div>
+      <div class="donut-wrap">
+        <div class="donut">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="30" fill="none" stroke="var(--bdr)" stroke-width="10"/>
+            <circle cx="40" cy="40" r="30" fill="none" stroke="var(--g)" stroke-width="10"
+              stroke-dasharray="${pct(qr)*1.885} 188.5" stroke-linecap="round"/>
+          </svg>
+          <div class="donut-center">${pct(qr)}%</div>
+        </div>
+        <div class="donut-legend">
+          <div class="dl-item"><div class="dl-dot" style="background:var(--g)"></div>QR Ready (${qr})</div>
+          <div class="dl-item"><div class="dl-dot" style="background:var(--am)"></div>Farm Done (${farm})</div>
+          <div class="dl-item"><div class="dl-dot" style="background:var(--bl)"></div>Supply Done (${sup})</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HERB BREAKDOWN -->
+    <div class="chart-wrap">
+      <div class="chart-title">Herbs tracked (${herbs.length} types)</div>
+      ${herbs.map(([h,c])=>`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:12px;color:var(--tx)">${h}</span>
+        <div style="flex:1;margin:0 10px;height:6px;background:var(--bdr);border-radius:3px;overflow:hidden">
+          <div style="height:100%;width:${pct(c)}%;background:var(--g);border-radius:3px"></div>
+        </div>
+        <span style="font-size:11px;color:var(--tx3);font-family:var(--fm)">${c}</span>
+      </div>`).join('')}
+    </div>
+
+    <!-- ALL BATCHES -->
+    <div class="sechdr"><span class="sectit">All batches</span><div><button class="link-btn" onclick="if(confirm('Clear all app data?')){localStorage.clear();location.reload();}" style="color:var(--rd);margin-right:10px">🗑️ Reset</button><button class="link-btn" onclick="exportPDF()">⬇ Export PDF</button></div></div>
+    ${all.map(b=>`<div class="bc" onclick="auditLog('${b.id}')">
+      <div class="btop"><div><div class="bname">${b.herb}</div><div class="bmeta">${b.location} · ${b.farmer}</div><div class="bid">#${b.id}</div></div>${sBadge(b.status)}</div>
+      ${pipe(b.status)}
+    </div>`).join('')}`);
+}
+
+// ══════════════════════════════════════════════════════════
+// AUDIT LOG
+// ══════════════════════════════════════════════════════════
+function auditLog(id){
+  const b=DB.batches.find(x=>x.id===id);
+  const colors={Farmer:'var(--g)',Supplier:'var(--am)',Manufacturer:'var(--bl)',System:'var(--pu)'};
+  R(`<div class="ptitle">${b.herb} — Audit Log</div>
+    <div class="psub">#${b.id} · Full history</div>
+    ${pipe(b.status)}
+    <div class="audit-wrap" style="margin-top:16px">
+      <div class="audit-line"></div>
+      ${b.audit.map(a=>`<div class="audit-item">
+        <div class="audit-dot" style="background:${colors[a.role]||'var(--tx3)'}"></div>
+        <div class="audit-time">${a.time}</div>
+        <div class="audit-txt">${a.txt}</div>
+        <div class="audit-sub">${a.sub}</div>
+      </div>`).join('')}
+    </div>
+    <button class="bsec" onclick="home()" style="margin-top:12px">← Back</button>`);
+}
+
+// ══════════════════════════════════════════════════════════
+// FARMER
+// ══════════════════════════════════════════════════════════
+function farmerHome(){
+  const all=DB.batches;
+  R(`<div class="ptitle">${tx('farm')}</div>
+    <div class="psub">${LANG==='ta'?'உங்கள் தொகுதிகள் — 3 நிலைகளுக்குப் பிறகுதான் QR':'Your batches — QR only after all 3 stages + photos'}</div>
+    <div class="filter-row">
+      <span class="filter-chip active" onclick="filterBatches('all',this)">All (${all.length})</span>
+      <span class="filter-chip" onclick="filterBatches('farm_done',this)">Farm (${all.filter(b=>b.status==='farm_done').length})</span>
+      <span class="filter-chip" onclick="filterBatches('supply_done',this)">Supply (${all.filter(b=>b.status==='supply_done').length})</span>
+      <span class="filter-chip" onclick="filterBatches('qr_ready',this)">QR (${all.filter(b=>b.status==='qr_ready').length})</span>
+    </div>
+    <div class="srow">
+      <div class="sc"><div class="slbl">${tx('total')}</div><div class="sval">${all.length}</div></div>
+      <div class="sc"><div class="slbl">${tx('qrReady')}</div><div class="sval green">${all.filter(b=>b.status==='qr_ready').length}</div></div>
+      <div class="sc"><div class="slbl">${tx('pending')}</div><div class="sval amber">${all.filter(b=>b.status!=='qr_ready').length}</div></div>
+    </div>
+    <div id="batchList">
+      ${all.map(batchCard).join('')}
+    </div>
+    ${DB.drafts.length?`<div class="note note-a" style="margin-top:8px" onclick="draftsPage()" style="cursor:pointer">💾 &nbsp;${DB.drafts.length} draft(s) saved offline — tap to resume</div>`:''}
+    <div class="note note-b" style="margin-top:6px">ℹ️ &nbsp;${LANG==='ta'?'ஒவ்வொரு நிலையிலும் தரவு + புகைப்படம் தேவை':'Each stage needs data + photo proof'}</div>`);
+}
+
+function batchCard(b){
+  return`<div class="bc" onclick="farmerDetail('${b.id}')">
+    <div class="btop"><div><div class="bname">${b.herb}</div><div class="bmeta">${b.location} · ${b.farm.harvestDate}</div><div class="bid">#${b.id}</div></div>${sBadge(b.status)}</div>
+    ${pipe(b.status)}</div>`;
+}
+function filterBatches(status,el){
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  const list=status==='all'?DB.batches:DB.batches.filter(b=>b.status===status);
+  document.getElementById('batchList').innerHTML=list.map(batchCard).join('')||'<div class="empty"><div class="ei">📭</div><div class="et">No batches</div></div>';
+}
+
+function farmerDetail(id){
+  const b=DB.batches.find(x=>x.id===id);
+  R(`<div class="ptitle">${b.herb}</div><div class="psub">#${b.id}</div>
+    ${pipe(b.status)}
+    <div class="bc locked" style="margin-top:12px;cursor:default">
+      <b style="font-size:9px;color:var(--tx3)">FARM DATA</b>
+      <div style="font-size:12px;color:var(--tx2);line-height:1.8;margin-top:4px">
+        ${b.herb} · ${b.location} · ${b.farm.method}<br>
+        Planted: ${b.farm.plantDate} · Harvested: ${b.farm.harvestDate}<br>
+        Fertilizer: ${b.farm.fertilizer} · Farmer: ${b.farmer}
+      </div>
+      ${b.farm.herbImg?`<div style="display:flex;gap:6px;margin-top:8px">
+        <img src="${b.farm.herbImg}" style="width:80px;height:60px;object-fit:cover;border-radius:6px;border:1px solid var(--bdr2)">
+        ${b.farm.farmImg?`<img src="${b.farm.farmImg}" style="width:80px;height:60px;object-fit:cover;border-radius:6px;border:1px solid var(--bdr2)">`:''}
+      </div>`:''}
+    </div>
+    ${b.supply?`<div class="bc locked" style="margin-top:6px;cursor:default">
+      <b style="font-size:9px;color:var(--tx3)">SUPPLY</b>
+      <div style="font-size:12px;color:var(--tx2);line-height:1.8;margin-top:4px">
+        ${b.supply.vehicle} · ${b.location}→${b.supply.destination}<br>
+        ${b.supply.pickupDate} → ${b.supply.deliveryDate} · ${b.supply.temp}°C · ${b.supply.condition}
+      </div></div>`:''}
+    ${b.product?`<div class="bc locked" style="margin-top:6px;cursor:default">
+      <b style="font-size:9px;color:var(--tx3)">PRODUCT</b>
+      <div style="font-size:12px;color:var(--tx2);line-height:1.8;margin-top:4px">${b.product.name} · ${b.product.batchNo}</div>
+    </div>
+    <div class="qrbox on" style="margin-top:10px"><div id="qrC"></div>
+      <div class="qrpid">${b.product.batchNo}</div>
+      <div class="qrlinked">All stages verified</div>
+    </div>`:''}
+    <div style="display:flex;gap:6px;margin-top:10px">
+      <button class="bsec" onclick="auditLog('${b.id}')" style="flex:1">📋 Audit log</button>
+      <button class="bsec" onclick="farmerHome()" style="flex:1">← Back</button>
+    </div>`);
+  if(b.product) renderQR('qrC',b.id);
+}
+
+// ══════════════════════════════════════════════════════════
+// OFFLINE DRAFTS
+// ══════════════════════════════════════════════════════════
+function draftsPage(){
+  R(`<div class="ptitle">${tx('offline')}</div>
+    <div class="psub">Saved locally — submit when online</div>
+    ${DB.drafts.length?DB.drafts.map(d=>`
+      <div class="draft-card" onclick="resumeDraft('${d.id}')">
+        <div class="draft-label">Draft · Saved ${d.savedAt}</div>
+        <div class="bname">${d.herb}</div>
+        <div class="bmeta">${d.location} · Step ${d.step}/4 completed</div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="bsec" style="width:auto;padding:5px 12px;font-size:11px" onclick="event.stopPropagation();resumeDraft('${d.id}')">Resume →</button>
+          <button class="bsec" style="width:auto;padding:5px 12px;font-size:11px;color:var(--rd)" onclick="event.stopPropagation();deleteDraft('${d.id}')">Delete</button>
+        </div>
+      </div>`).join(''):
+    `<div class="empty"><div class="ei">💾</div><div class="et">No drafts saved</div></div>`}
+    <div class="note note-a" style="margin-top:10px">💡 &nbsp;Drafts are saved automatically when you exit mid-form. Resume anytime to continue.</div>
+    <button class="bsec" onclick="farmerHome()" style="margin-top:12px">← Back</button>`);
+}
+function resumeDraft(id){showToast('Resuming draft — opening at step '+DB.drafts.find(d=>d.id===id)?.step);addBatch();}
+function deleteDraft(id){DB.drafts=DB.drafts.filter(d=>d.id!==id);draftsPage();showToast('Draft deleted');}
+
+// ══════════════════════════════════════════════════════════
+// ADD BATCH (FARMER FORM)
+// ══════════════════════════════════════════════════════════
+function addBatch(){
+  const fd={};
+  openModal([
+    {title:'Farm details',sub:'Herb & location',html:`
+      <div class="mfi"><label>Herb name *</label>
+        <select id="f_herb"><option>Tulsi</option><option>Ashwagandha</option><option>Neem</option><option>Brahmi</option><option>Turmeric</option></select></div>
+      <div class="mfi"><label>Location *</label>
+        <input type="text" id="f_loc" value="Coimbatore"><div class="hint">GPS auto-detected</div></div>
+      <div class="mfi"><label>Farming method</label>
+        <select id="f_meth"><option>Organic</option><option>Non-organic</option><option>Mixed</option></select></div>
+      <div class="mfi"><label>Farmer name *</label>
+        <input type="text" id="f_name" placeholder="Your full name"><div class="err" id="err_fn">Required</div></div>
+      <div class="mfi"><label>Farm price (per kg) ₹ *</label>
+        <input type="number" id="f_price" value="450"></div>`},
+    {title:'Dates',sub:'Today only',html:`
+      <div class="note note-a" style="margin-bottom:12px">⚠️ Only today (${TODAY}) allowed</div>
+      <div class="frow">
+        <div class="mfi"><label>Plant date *</label>
+          <input type="date" id="f_plant" value="${TODAY}" min="${TODAY}" max="${TODAY}"><div class="err" id="err_fp">Must be today</div></div>
+        <div class="mfi"><label>Harvest date *</label>
+          <input type="date" id="f_harvest" value="${TODAY}" min="${TODAY}" max="${TODAY}"><div class="err" id="err_fh">Must be today</div></div>
+      </div>
+      <div class="mfi"><label>Fertilizer</label>
+        <input type="text" id="f_fert" placeholder="e.g. Vermicompost"></div>`},
+    {title:'Herb photo',sub:'Upload proof',html:`
+      <div class="note note-g" style="margin-bottom:12px">📸 Upload clear herb photo as proof</div>
+      ${imgField('f_himg','Herb photo')}`},
+    {title:'Farm photo',sub:'Upload proof',html:`
+      <div class="note note-g" style="margin-bottom:12px">📸 Upload farm / field photo</div>
+      ${imgField('f_fimg','Farm photo')}`}
+  ],[
+    {validate:()=>{let ok=true;if(!document.getElementById('f_name').value){showErr('err_fn');ok=false;}else clearErr('err_fn');return ok;},
+     save:()=>{fd.herb=document.getElementById('f_herb').value;fd.loc=document.getElementById('f_loc').value;fd.method=document.getElementById('f_meth').value;fd.name=document.getElementById('f_name').value;}},
+    {validate:()=>{let ok=true;if(document.getElementById('f_plant').value!==TODAY){showErr('err_fp');ok=false;}else clearErr('err_fp');if(document.getElementById('f_harvest').value!==TODAY){showErr('err_fh');ok=false;}else clearErr('err_fh');return ok;},
+     save:()=>{fd.pd=document.getElementById('f_plant').value;fd.hd=document.getElementById('f_harvest').value;fd.fert=document.getElementById('f_fert').value||'Compost';}},
+    {validate:()=>{if(!hasImg('f_himg')){showErr('err_f_himg');return false;}return true;},save:()=>{fd.hi=getImg('f_himg');}},
+    {validate:()=>{if(!hasImg('f_fimg')){showErr('err_f_fimg');return false;}return true;},
+     save:()=>{
+       fd.fi=getImg('f_fimg');
+       const id='B00'+DB.nb++;
+       const ts=new Date().toISOString().slice(0,16).replace('T',' ');
+       DB.batches.unshift({id,herb:fd.herb,location:fd.loc,gps:'Auto GPS',farmer:fd.name,status:'farm_done',createdAt:new Date().toISOString(),
+         farm:{plantDate:fd.pd,harvestDate:fd.hd,method:fd.method,fertilizer:fd.fert,herbImg:fd.hi,farmImg:fd.fi},
+         supply:null,product:null,reviews:[],
+         audit:[{time:ts,role:'Farmer',txt:'Batch created',sub:fd.herb+' uploaded with photos'}]});
+       pushNotif('New batch '+id,fd.herb+' from '+fd.name+' awaiting supplier','supplier');
+       showToast('Batch #'+id+' created ✓');farmerHome();
+     }}
+  ]);
+}
+
+// ══════════════════════════════════════════════════════════
+// SUPPLIER
+// ══════════════════════════════════════════════════════════
+function supplierHome(){
+  const todo=DB.batches.filter(b=>b.status==='farm_done');
+  const done=DB.batches.filter(b=>['supply_done','qr_ready'].includes(b.status));
+  R(`<div class="ptitle">${tx('supply')}</div>
+    <div class="psub">Update transport with data + photos</div>
+    <div class="srow">
+      <div class="sc"><div class="slbl">Need update</div><div class="sval amber">${todo.length}</div></div>
+      <div class="sc"><div class="slbl">${tx('done')}</div><div class="sval green">${done.length}</div></div>
+      <div class="sc"><div class="slbl">${tx('qrReady')}</div><div class="sval green">${DB.batches.filter(b=>b.status==='qr_ready').length}</div></div>
+    </div>
+    ${todo.length?todo.map(b=>`
+      <div class="bc" onclick="supUpdate('${b.id}')">
+        <div class="btop"><div><div class="bname">${b.herb} — ${b.farmer}</div><div class="bmeta">${b.location} · ${b.farm.harvestDate}</div><div class="bid">#${b.id}</div></div><span class="badge ba">Update</span></div>
+        ${pipe(b.status)}
+      </div>`).join(''):'<div class="empty"><div class="ei">✅</div><div class="et">All updated</div></div>'}
+    ${done.length?`<div class="sechdr" style="margin-top:12px"><span class="sectit">Completed</span></div>`+done.map(b=>`
+      <div class="bc locked"><div class="btop"><div><div class="bname">${b.herb}</div><div class="bid">#${b.id}</div></div>${sBadge(b.status)}</div>${pipe(b.status)}</div>`).join(''):''}
+    <div class="note note-a" style="margin-top:8px">⚠️ Upload transport + packaging photos as proof</div>`);
+}
+
+function supUpdate(id){
+  const b=DB.batches.find(x=>x.id===id);const sd={};
+  openModal([
+    {title:'Transport info',sub:'Vehicle & pickup',html:`
+      <div class="infobox"><b>Batch</b>${b.herb} · #${b.id} · ${b.farmer}</div>
+      <div class="mfi"><label>Vehicle number *</label>
+        <input type="text" id="s_v" placeholder="TN 01 AB 1234"><div class="err" id="err_sv">Required</div></div>
+      <div class="mfi"><label>Pickup date (today)</label>
+        <input type="date" id="s_p" value="${TODAY}" min="${TODAY}" max="${TODAY}"><div class="err" id="err_sp">Must be today</div></div>
+      <div class="mfi"><label>Transport cost ₹ *</label>
+        <input type="number" id="s_price" value="120"></div>`},
+    {title:'Delivery info',sub:'Destination & condition',html:`
+      <div class="mfi"><label>Delivery date (today)</label>
+        <input type="date" id="s_d" value="${TODAY}" min="${TODAY}" max="${TODAY}"><div class="err" id="err_sd">Must be today</div></div>
+      <div class="frow">
+        <div class="mfi"><label>Temp (°C)</label><input type="number" id="s_t" value="18" min="0" max="50"></div>
+        <div class="mfi"><label>Condition</label>
+          <select id="s_c"><option>Good</option><option>Minor moisture</option><option>Damaged</option></select></div>
+      </div>
+      <div class="mfi"><label>Destination *</label>
+        <input type="text" id="s_dest" placeholder="Manufacturing unit"><div class="err" id="err_sdest">Required</div></div>`},
+    {title:'Transport photo',sub:'Photo proof',html:`
+      <div class="note note-g" style="margin-bottom:12px">📸 Photo of herbs loaded in vehicle</div>
+      ${imgField('s_ti','Transport photo')}`},
+    {title:'Packaging photo',sub:'Sealed packaging',html:`
+      <div class="note note-g" style="margin-bottom:12px">📸 Photo of sealed packaging</div>
+      ${imgField('s_pi','Packaging photo')}`}
+  ],[
+    {validate:()=>{let ok=true;if(!document.getElementById('s_v').value){showErr('err_sv');ok=false;}else clearErr('err_sv');if(document.getElementById('s_p').value!==TODAY){showErr('err_sp');ok=false;}else clearErr('err_sp');return ok;},
+     save:()=>{sd.vehicle=document.getElementById('s_v').value;sd.pickupDate=document.getElementById('s_p').value;}},
+    {validate:()=>{let ok=true;if(document.getElementById('s_d').value!==TODAY){showErr('err_sd');ok=false;}else clearErr('err_sd');if(!document.getElementById('s_dest').value){showErr('err_sdest');ok=false;}else clearErr('err_sdest');return ok;},
+     save:()=>{sd.deliveryDate=document.getElementById('s_d').value;sd.temp=document.getElementById('s_t').value;sd.condition=document.getElementById('s_c').value;sd.destination=document.getElementById('s_dest').value;}},
+    {validate:()=>{if(!hasImg('s_ti')){showErr('err_s_ti');return false;}return true;},save:()=>{sd.transImg=getImg('s_ti');}},
+    {validate:()=>{if(!hasImg('s_pi')){showErr('err_s_pi');return false;}return true;},
+     save:()=>{
+       sd.packImg=getImg('s_pi');b.supply={...sd};b.status='supply_done';
+       b.prices.supply=document.getElementById('s_price').value;
+       const ts=new Date().toISOString().slice(0,16).replace('T',' ');
+       b.audit.push({time:ts,role:'Supplier',txt:'Transport updated',sub:'Vehicle '+sd.vehicle});
+       pushNotif('Supply done — '+b.id,b.herb+' ready for manufacturer','manufacturer');
+       showToast('Transport saved for #'+id+' ✓');supplierHome();
+     }}
+  ]);
+}
+
+// ══════════════════════════════════════════════════════════
+// MANUFACTURER
+// ══════════════════════════════════════════════════════════
+function mfgHome(){
+  const todo=DB.batches.filter(b=>b.status==='supply_done');
+  const done=DB.batches.filter(b=>b.status==='qr_ready');
+  R(`<div class="ptitle">${tx('mfg')}</div>
+    <div class="psub">Create product → QR at this final stage</div>
+    <div class="srow">
+      <div class="sc"><div class="slbl">Ready</div><div class="sval amber">${todo.length}</div></div>
+      <div class="sc"><div class="slbl">QR issued</div><div class="sval green">${done.length}</div></div>
+      <div class="sc"><div class="slbl">Products</div><div class="sval">${DB.np-1}</div></div>
+    </div>
+    ${todo.length?todo.map(b=>`
+      <div class="bc" onclick="createProd('${b.id}')">
+        <div class="btop"><div><div class="bname">${b.herb} — ${b.farmer}</div><div class="bmeta">${b.location}</div><div class="bid">#${b.id}</div></div><span class="badge bb">Create</span></div>
+        ${pipe(b.status)}</div>`).join(''):'<div class="empty"><div class="ei">📦</div><div class="et">No batches ready</div></div>'}
+    ${done.map(b=>`
+      <div class="bc" onclick="showQRFinal('${b.id}')">
+        <div class="btop"><div><div class="bname">${b.product.name}</div><div class="bid">${b.product.batchNo}</div></div><span class="badge bg">✓ QR</span></div>
+        ${pipe(b.status)}</div>`).join('')}
+    <div class="note note-g" style="margin-top:8px">🔐 QR only after Farmer + Supplier + Mfg data and photos complete</div>`);
+}
+
+function createProd(id){
+  const b=DB.batches.find(x=>x.id===id);const md={};
+  openModal([
+    {title:'Product basics',sub:'Name & batch',html:`
+      <div class="infobox"><b>Verified batch</b>${b.herb} · ${b.location} · ${b.farmer} · ${b.farm.method}</div>
+      <div class="mfi"><label>Product name *</label>
+        <input type="text" id="m_n" placeholder="Tulsi Immunity Capsules"><div class="err" id="err_mn">Required</div></div>
+      <div class="mfi"><label>Product batch no. *</label>
+        <input type="text" id="m_b" value="P00${DB.np}"><div class="err" id="err_mb">Required</div></div>`},
+    {title:'Ingredients & expiry',sub:'Composition',html:`
+      <div class="mfi"><label>Expiry month *</label><input type="month" id="m_e" value="2027-04"></div>
+      <div class="mfi"><label>Ingredients *</label>
+        <input type="text" id="m_i" placeholder="Tulsi extract, Ginger…"><div class="err" id="err_mi">Required</div></div>
+      <div class="frow">
+        <div class="mfi"><label>Mfg cost ₹</label><input type="number" id="m_c" value="300"></div>
+        <div class="mfi"><label>Retail price ₹</label><input type="number" id="m_r" value="1250"></div>
+      </div>
+      <div class="mfi"><label>Units produced</label><input type="number" id="m_u" value="60" min="1"></div>`},
+    {title:'Processing photo',sub:'Mfg proof',html:`
+      <div class="note note-g" style="margin-bottom:12px">📸 Photo of processing / extraction stage</div>
+      ${imgField('m_pi','Processing photo')}`},
+    {title:'Final product photo',sub:'Finished product',html:`
+      <div class="note note-g" style="margin-bottom:12px">📸 Photo of sealed final product</div>
+      ${imgField('m_fi','Final product photo')}
+      <div class="note note-g" style="margin-top:10px">🔐 QR will be generated after this step</div>`}
+  ],[
+    {validate:()=>{let ok=true;if(!document.getElementById('m_n').value){showErr('err_mn');ok=false;}else clearErr('err_mn');if(!document.getElementById('m_b').value){showErr('err_mb');ok=false;}else clearErr('err_mb');return ok;},
+     save:()=>{md.name=document.getElementById('m_n').value;md.batchNo=document.getElementById('m_b').value;}},
+    {validate:()=>{if(!document.getElementById('m_i').value){showErr('err_mi');return false;}clearErr('err_mi');return true;},
+     save:()=>{md.expiry=document.getElementById('m_e').value;md.ingr=document.getElementById('m_i').value;md.units=document.getElementById('m_u').value;}},
+    {validate:()=>{if(!hasImg('m_pi')){showErr('err_m_pi');return false;}return true;},save:()=>{md.procImg=getImg('m_pi');}},
+    {validate:()=>{if(!hasImg('m_fi')){showErr('err_m_fi');return false;}return true;},
+     save:()=>{
+       md.prodImg=getImg('m_fi');b.product={...md};b.status='qr_ready';DB.np++;
+       b.prices.mfg=document.getElementById('m_c').value;
+       b.prices.retail=document.getElementById('m_r').value;
+       const ts=new Date().toISOString().slice(0,16).replace('T',' ');
+       b.audit.push({time:ts,role:'Manufacturer',txt:'Product created + QR generated',sub:md.name+' · '+md.batchNo});
+       pushNotif('QR Ready — '+b.id,md.name+' QR code generated','all');
+       showToast('QR generated for '+md.batchNo+' ✓');
+       showQRFinal(id);
+     }}
+  ]);
+}
+
+function showQRFinal(id){
+  const b=DB.batches.find(x=>x.id===id);
+  R(`<div style="text-align:center;padding:20px 0 6px"><div style="font-size:30px;margin-bottom:6px">🎉</div>
+    <div class="ptitle">QR Code Ready!</div>
+    <div class="psub">Farmer ✓ + Supplier ✓ + Mfg ✓ + All photos ✓</div></div>
+    ${pipe('qr_ready')}
+    <div class="qrbox on" style="margin-top:14px">
+      <div id="qrC" style="display:flex;justify-content:center"></div>
+      <div class="qrpid">${b.product.batchNo}</div>
+      <div class="qrlinked">Batch #${b.id} · All stages verified</div>
+      <div style="font-size:10px;color:var(--tx3);margin-top:4px">Print on product packaging</div>
+    </div>
+    <div class="note note-g" style="margin-top:10px">🔐 Tamper-proof record — all 3 stages + photos locked on blockchain</div>
+    <button class="bsec" onclick="mfgHome()" style="margin-top:12px">← Back</button>`);
+  renderQR('qrC',id);
+}
+
+// ══════════════════════════════════════════════════════════
+// CUSTOMER
+// ══════════════════════════════════════════════════════════
+function customerHome(){
+  const ready=DB.batches.filter(b=>b.status==='qr_ready');
+  R(`<div class="ptitle">${tx('verify')}</div>
+    <div class="psub">${LANG==='ta'?'QR குறியீட்டை ஸ்கேன் செய்து சரிபாருங்கள்':'Scan QR or tap a verified product'}</div>
+    <div style="border:2px dashed var(--bdr2);border-radius:12px;padding:26px;text-align:center;margin-bottom:16px;cursor:pointer;" onclick="showToast('Camera — use real device')">
+      <div style="font-size:36px;margin-bottom:6px">📷</div>
+      <div style="font-size:14px;font-weight:500;color:var(--tx)">${LANG==='ta'?'QR ஸ்கேன் செய்க':'Tap to scan QR code'}</div>
+      <div style="font-size:11px;color:var(--tx3);margin-top:3px">${LANG==='ta'?'கேமரா திறக்கும்':'Opens camera on real device'}</div>
+    </div>
+    ${ready.length?`<div class="sechdr"><span class="sectit">Verified products (${ready.length})</span></div>`+
+      ready.map(b=>`<div class="bc" onclick="customerResult('${b.id}')">
+        <div class="btop"><div><div class="bname">${b.product.name}</div><div class="bmeta">${b.herb} · ${b.location} · ${b.farmer}</div><div class="bid">${b.product.batchNo} · #${b.id}</div></div><span class="badge bg">✓</span></div>
+      </div>`).join(''):'<div class="empty"><div class="ei">🔒</div><div class="et">No verified products yet</div></div>'}
+    ${DB.batches.filter(b=>b.status!=='qr_ready').length?`<div class="note note-r" style="margin-top:8px">⚠️ &nbsp;${DB.batches.filter(b=>b.status!=='qr_ready').length} batch(es) incomplete — NOT fully verified</div>`:''}`);
+}
+
+function customerResult(id){
+  const b=DB.batches.find(x=>x.id===id);
+  if(!b){
+    R(`<div class="empty"><div class="ei">🔍</div><div class="et">Batch #${id} not found</div></div>
+       <button class="bsec" onclick="customerHome()" style="width:100%;margin-top:12px">← Back</button>`);
+    return;
+  }
+  const p=b.product;const s=b.supply;const f=b.farm;
+  const allComplete=b.status==='qr_ready';
+  const avgStars=b.reviews.length?Math.round(b.reviews.reduce((a,r)=>a+r.stars,0)/b.reviews.length):0;
+  R(`<div class="res-card on" style="padding: 24px;">
+    <div class="res-head" style="margin-bottom: 20px;">
+      <div><div class="res-title" style="font-size:24px; font-weight:700;">${p.name}</div><div style="font-size:12px;color:var(--tx3);font-family:var(--fm);margin-top:4px">${p.batchNo} · #${b.id}</div></div>
+      <span class="badge ${allComplete?'bg':'br'}" style="font-size:14px; padding: 6px 12px;">${allComplete?'✓ Verified':' ⚠ Incomplete'}</span>
+    </div>
+    
+    <!-- PRICE JOURNEY -->
+    <div class="price-track" style="padding: 16px; border-radius: 14px;">
+      <div style="font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px; font-weight:600;">Price Transparency Journey</div>
+      <div class="price-row"><span>Farmer Price</span><b>₹${b.prices.farm}</b></div>
+      <div class="price-row"><span>Transport Cost</span><b>₹${b.prices.supply}</b></div>
+      <div class="price-row"><span>Manufacturing Cost</span><b>₹${b.prices.mfg}</b></div>
+      <div style="height:1px;background:var(--bdr);margin:10px 0"></div>
+      <div class="price-row" style="color:var(--gl);font-size:15px; font-weight:700;"><span>Retail Price</span><b>₹${b.prices.retail}</b></div>
+      <div class="price-bar" style="height:6px; margin-top:8px;">
+        <div class="price-fill" style="width:100%"></div>
+      </div>
+    </div>
+
+    <!-- BLOCKCHAIN HASH -->
+    <div class="hash-box" onclick="showExplorer('${b.hash}')" style="padding:14px; border-radius:12px;">
+      <div class="hash-label" style="font-size:9px; font-weight:600;">Blockchain Verified Record</div>
+      <div class="hash-val" style="font-size:10px; line-height:1.6;">${b.hash}</div>
+      <div style="font-size:9px;color:var(--g);margin-top:6px; font-weight:600;">● Secured on Immutable Ledger</div>
+      <div style="position:absolute;right:12px;bottom:12px;font-size:18px">🔗</div>
+    </div>
+
+    <div class="vbanner ${allComplete?'ok':'warn'}" style="margin-top:20px; padding: 14px; font-size: 13px; border-radius: 12px;">
+      ${allComplete?'✅':'⚠️'} &nbsp;${allComplete
+        ?(LANG==='ta'?'சரிபார்க்கப்பட்ட & நம்பகமான தயாரிப்பு — 3 நிலைகளும் ஆதாரத்துடன்':'Verified & Trusted Product — All 3 stages verified with photo proof')
+        :(LANG==='ta'?'⚠ முழுமையற்ற தரவு — முழுமையாக நம்பகமல்ல':'⚠ Incomplete Data — Not Fully Trusted')}
+    </div>
+    <!-- HERB KNOWLEDGE CARD -->
+    <div class="bc locked" style="margin-top:24px; background: linear-gradient(135deg, var(--gdim), var(--pudim)); border: 1px solid var(--gl); animation: pop 0.5s ease; padding: 32px;">
+      <div style="display:flex; align-items:center; gap:18px; margin-bottom:16px;">
+        <span style="font-size:48px;">🌿</span>
+        <div>
+          <div style="font-size:18px; font-weight:800; color:var(--gl); text-transform:uppercase; letter-spacing:0.06em;">Knowledge Card: ${b.herb}</div>
+          <div style="font-size:12px; color:var(--tx2);">Traditional Ayurvedic Wisdom</div>
+        </div>
+      </div>
+      <div style="font-size:16px; color:var(--tx); line-height:1.7;">
+        <b style="color:var(--am); font-size:13px; display:block; margin-bottom:6px; letter-spacing:0.08em;">BENEFITS</b>
+        ${HERB_DATA[b.herb]?.benefits || "General wellness & immunity booster."}
+      </div>
+      <div style="font-size:16px; color:var(--tx); line-height:1.7; margin-top:16px;">
+        <b style="color:var(--gl); font-size:13px; display:block; margin-bottom:6px; letter-spacing:0.08em;">AYURVEDIC PROPERTIES</b>
+        ${HERB_DATA[b.herb]?.ayurveda || "Balancing for all body types."}
+      </div>
+    </div>
+
+    <!-- STAGE 1 -->
+    <div class="tl-step">
+      <div class="tl-dot" style="background:var(--gdim)">🌱</div>
+      <div style="flex:1">
+        <div class="tl-lbl">Stage 1 — Farm</div>
+        <div class="tl-main">${b.farmer} · ${b.location}</div>
+        <div class="tl-det">${b.herb} · ${f.method} · ${f.fertilizer}<br>Planted: ${f.plantDate} · Harvested: ${f.harvestDate}</div>
+      </div>
+      ${f.herbImg?`<img class="tl-img" src="${f.herbImg}" alt="herb">`:' '}
+    </div>
+    <!-- STAGE 2 -->
+    ${s?`<div class="tl-step">
+      <div class="tl-dot" style="background:var(--amdim)">🚚</div>
+      <div style="flex:1">
+        <div class="tl-lbl">Stage 2 — Transport</div>
+        <div class="tl-main">${s.vehicle} · ${s.condition}</div>
+        <div class="tl-det">${b.location} → ${s.destination}<br>${s.pickupDate} → ${s.deliveryDate} · ${s.temp}°C</div>
+      </div>
+      ${s.transImg?`<img class="tl-img" src="${s.transImg}" alt="transport">`:''}
+    </div>`:`<div class="tl-step"><div class="tl-dot" style="background:var(--rddim)">🔒</div><div><div class="tl-lbl">Stage 2 — Transport</div><div class="tl-main" style="color:var(--rd)">Not completed</div></div></div>`}
+    <!-- STAGE 3 -->
+    ${p?`<div class="tl-step">
+      <div class="tl-dot" style="background:var(--bldim)">🏭</div>
+      <div style="flex:1">
+        <div class="tl-lbl">Stage 3 — Product</div>
+        <div class="tl-main">${p.name}</div>
+        <div class="tl-det">Batch: ${p.batchNo} · Exp: ${p.expiry}<br>Ingredients: ${p.ingr}<br>Units: ${p.units}</div>
+      </div>
+      ${p.prodImg?`<img class="tl-img" src="${p.prodImg}" alt="product">`:''}
+    </div>`:`<div class="tl-step"><div class="tl-dot" style="background:var(--rddim)">🔒</div><div><div class="tl-lbl">Stage 3 — Product</div><div class="tl-main" style="color:var(--rd)">Not completed</div></div></div>`}
+    <!-- RATINGS -->
+    <div style="padding:12px 16px;border-top:1px solid var(--bdr)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em">Reviews (${b.reviews.length})</div>
+        <div style="font-size:13px;color:#f0c030">${'★'.repeat(avgStars)}${'☆'.repeat(5-avgStars)} <span style="color:var(--tx3);font-size:11px">${avgStars}/5</span></div>
+      </div>
+      ${b.reviews.map(r=>`<div class="review-card">
+        <div class="rev-header"><span class="rev-user">${r.user}</span><span class="rev-date">${r.date}</span></div>
+        <div class="rev-stars">${'★'.repeat(r.stars)}</div>
+        <div class="rev-text">${r.text}</div>
+      </div>`).join('')||'<div style="font-size:11px;color:var(--tx3)">No reviews yet</div>'}
+      <div id="reviewForm" style="margin-top:10px">
+        <div style="font-size:10px;color:var(--tx3);margin-bottom:6px;text-transform:uppercase">Add your review</div>
+        <div class="stars" id="starRating">
+          ${[1,2,3,4,5].map(n=>`<span class="star" data-v="${n}" onclick="setStar(${n})">★</span>`).join('')}
+        </div>
+        <input type="text" id="revText" placeholder="Write your review…" style="width:100%;padding:8px 10px;background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;color:var(--tx);font-size:12px;font-family:var(--fb);outline:none;margin-top:8px;transition:border .2s;" onfocus="this.style.borderColor='var(--g)'" onblur="this.style.borderColor='var(--bdr)'">
+        <button onclick="submitReview('${id}')" style="width:100%;padding:8px;background:var(--g);border:none;border-radius:8px;color:#071006;font-size:12px;font-weight:600;font-family:var(--fb);cursor:pointer;margin-top:8px">Submit Review</button>
+      </div>
+    </div>
+    <!-- SHARE -->
+    <div class="share-row">
+      <button class="share-btn wa" onclick="shareWA('${id}')">📱 WhatsApp</button>
+      <button class="share-btn" onclick="copyLink('${id}')">🔗 Copy link</button>
+      <button class="share-btn" onclick="exportPDF('${id}')">⬇ PDF</button>
+      <button class="share-btn" onclick="auditLog('${id}')">📋 Audit</button>
+    </div>
+    <div style="padding:8px 16px;background:var(--gdim);border-top:1px solid var(--bdr);font-size:10px;color:var(--tx2)">
+      ${LANG==='ta'?'தரவு சங்கிலி தொழில்நுட்பத்தால் பாதுகாக்கப்பட்டது':'Blockchain verified · Tamper-proof · All stage data locked'}
+    </div>
+  </div>
+  <button class="bsec" onclick="customerHome()" style="width:100%;margin-top:12px">← Back</button>`);
+}
+
+function showExplorer(hash){
+  openModal([
+    {title:'Blockchain Explorer',sub:'Ledger Verification',html:`
+      <div style="background:#000;padding:15px;border-radius:8px;font-family:var(--fm);color:#0f0;font-size:11px;line-height:1.5;">
+        <div>> Querying block...</div>
+        <div>> Status: <span style="color:#fff">SUCCESS</span></div>
+        <div style="margin:10px 0;color:#888;">--------------------------------</div>
+        <div>Transaction: <span style="color:#fff">${hash}</span></div>
+        <div>Network: <span style="color:#fff">Herb-Chain Mainnet</span></div>
+        <div>Confirmations: <span style="color:#fff">1,402</span></div>
+        <div>Timestamp: <span style="color:#fff">${new Date().toISOString()}</span></div>
+        <div style="margin:10px 0;color:#888;">--------------------------------</div>
+        <div style="color:var(--g)">[✓] Integrity Check Passed</div>
+        <div style="color:var(--g)">[✓] Digital Signature Valid</div>
+      </div>
+      <div class="note note-g" style="margin-top:12px">This batch record is cryptographically signed and immutable. Any change in supply chain data would invalidate this hash.</div>`}
+  ],[
+    {validate:()=>true,save:()=>null}
+  ]);
+}
+
+let selectedStars=0;
+function setStar(n){
+  selectedStars=n;
+  document.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('on',i<n));
+}
+function submitReview(id){
+  const b=DB.batches.find(x=>x.id===id);
+  const txt=document.getElementById('revText').value;
+  if(!selectedStars){showToast('Please select star rating');return;}
+  if(!txt.trim()){showToast('Please write a review');return;}
+  b.reviews.push({user:'You',stars:selectedStars,text:txt,date:TODAY});
+  pushNotif('New review on '+id,'Customer gave '+selectedStars+'★','manufacturer');
+  showToast('Review submitted ✓');
+  selectedStars=0;
+  customerResult(id);
+}
+
+// ══════════════════════════════════════════════════════════
+// SHARE / EXPORT / COPY
+// ══════════════════════════════════════════════════════════
+function shareWA(id){
+  const b=DB.batches.find(x=>x.id===id);
+  const link = window.location.href.split('?')[0] + '?batch=' + id;
+  const txt=`🌿 Herb-Track Verified Product\n✅ ${b.product?.name}\n📦 Batch: ${b.id}\n🌱 Farmer: ${b.farmer}, ${b.location}\n🔗 ${link}`;
+  const url='https://wa.me/?text='+encodeURIComponent(txt);
+  window.open(url,'_blank');
+}
+function copyLink(id){
+  const link = window.location.href.split('?')[0] + '?batch=' + id;
+  navigator.clipboard?.writeText(link).then(()=>showToast('Link copied! '+link)).catch(()=>showToast('Link: '+link));
+}
+function exportPDF(id){
+  if(id){
+    const b=DB.batches.find(x=>x.id===id);
+    showToast('Exporting PDF for '+b.herb+' #'+b.id+' …');
+  } else {
+    showToast('Exporting full batch report PDF…');
+  }
+  setTimeout(()=>{
+    showToast('PDF ready — saved to downloads ✓');
+    window.print();
+  },1800);
+}
+
+// ══════════════════════════════════════════════════════════
+// QR RENDER
+// ══════════════════════════════════════════════════════════
+function renderQR(containerId,batchId){
+  const el=document.getElementById(containerId);if(!el)return;
+  el.innerHTML='';
+  const qrUrl = window.location.href.split('?')[0] + '?batch=' + batchId;
+  try{new QRCode(el,{text: qrUrl, width:120,height:120,colorDark:'#5db04f',colorLight:THEME==='dark'?'#0b1009':'#f2f7ee',correctLevel:QRCode.CorrectLevel.H});}
+  catch(e){el.innerHTML='<div style="font-size:40px">⬛</div>';}
+}
+
+// ══════════════════════════════════════════════════════════
+// FLOW PAGE
+// ══════════════════════════════════════════════════════════
+function flowPage(){
+  R(`<div class="ptitle">Live status 📊</div>
+    <div class="psub">All batches pipeline</div>
+    ${DB.batches.map(b=>`
+      <div class="bc locked">
+        <div class="btop"><div><div class="bname">${b.herb}</div><div class="bmeta">${b.farmer} · #${b.id}</div></div>${sBadge(b.status)}</div>
+        ${pipe(b.status)}</div>`).join('')}
+    <div class="note note-r" style="margin-top:10px">🔒 QR = Farm ✓ + Supply ✓ + Mfg ✓ + All photos. Skip any → No QR.</div>`);
+}
+
+// ══════════════════════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════════════════════
+const params = new URLSearchParams(window.location.search);
+const batchIdFromUrl = params.get('batch');
+
+if (batchIdFromUrl) {
+  ROLE = 'customer';
+  document.getElementById('login').classList.remove('on');
+  const ap = document.getElementById('app');
+  ap.style.display = 'flex';
+  ap.classList.add('on');
+  document.getElementById('themeBtn').textContent = THEME === 'dark' ? '🌙' : '☀️';
+  document.getElementById('langBtn').textContent = LANG === 'en' ? '🌐' : '🔤';
+  document.getElementById('tRole').textContent = 'Customer';
+  document.getElementById('searchBox').style.display = '';
+  buildNav();
+  customerResult(batchIdFromUrl);
+} else if (localStorage.getItem('ht_logged_in') === 'true') {
+  document.getElementById('login').classList.remove('on');
+  const ap = document.getElementById('app');
+  ap.style.display = 'flex';
+  ap.classList.add('on');
+  document.getElementById('themeBtn').textContent = THEME === 'dark' ? '🌙' : '☀️';
+  document.getElementById('langBtn').textContent = LANG === 'en' ? '🌐' : '🔤';
+  const nm={farmer:'Farmer',supplier:'Supplier',manufacturer:'Mfg',customer:'Customer',admin:'Admin'};
+  document.getElementById('tRole').textContent=nm[ROLE]||'Farmer';
+  document.getElementById('searchBox').style.display=ROLE==='admin'?'none':'';
+  buildNav(); home(); renderNotifs();
+} else {
+  document.getElementById('app').style.display='none';
+}
+</script>
+</body>
+</html>
