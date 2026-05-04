@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herb-Track Pro | Customer Portal</title>
+    <meta name="theme-color" content="#0b1a0d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,700;1,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- QR Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    
+    <style>
+        :root {
+            /* Palette */
+            --forest: #0b1a0d;
+            --emerald: #5db04f;
+            --mint: #a8e6cf;
+            --gold: #d4af37;
+            --sand: #f4e8c1;
+            --clay: #3d2b1f;
+            
+            /* Glassmorphism */
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-bdr: rgba(255, 255, 255, 0.1);
+            --glass-glow: rgba(93, 176, 79, 0.15);
+            
+            /* Typography */
+            --font-main: 'Outfit', sans-serif;
+            --font-accent: 'Playfair Display', serif;
+            --font-mono: 'JetBrains+Mono', monospace;
+            
+            /* Layout */
+            --max-w: 480px;
+        }
+
+        [data-theme="light"] {
+            --forest: #f0f4f1;
+            --emerald: #2e7d32;
+            --mint: #c8e6c9;
+            --gold: #af8b00;
+            --glass-bg: rgba(0, 0, 0, 0.02);
+            --glass-bdr: rgba(0, 0, 0, 0.08);
+            --glass-glow: rgba(46, 125, 50, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--forest);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+            transition: background 0.5s ease;
+        }
+
+        /* --- Animated Background --- */
+        .bg-blobs {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            filter: blur(80px);
+            opacity: 0.6;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--emerald);
+            animation: float 20s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .blob-1 { width: 400px; height: 400px; top: -100px; left: -100px; opacity: 0.4; }
+        .blob-2 { width: 350px; height: 350px; bottom: -50px; right: -50px; background: var(--gold); opacity: 0.2; animation-delay: -5s; }
+        .blob-3 { width: 300px; height: 300px; top: 40%; left: 30%; background: var(--mint); opacity: 0.1; animation-duration: 25s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(50px, 100px) rotate(15deg); }
+        }
+
+        /* --- App Container --- */
+        #app-root {
+            width: 100%;
+            max-width: var(--max-w);
+            padding: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .logo {
+            font-family: var(--font-accent);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--emerald);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i { font-style: normal; font-size: 28px; }
+
+        .btn-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-bdr);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: 0.3s;
+        }
+
+        .btn-icon:hover { background: var(--glass-bdr); transform: scale(1.05); }
+
+        /* --- Image Fallbacks --- */
+        .img-fallback {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-bdr);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: var(--emerald);
+        }
+        
+        /* --- Shimmer Loading --- */
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+        /* --- Hero Section --- */
+        .hero {
+            text-align: center;
+            margin-bottom: 48px;
+            animation: fadeInUp 0.8s ease 0.2s backwards;
+        }
+
+        h1 {
+            font-family: var(--font-accent);
+            font-size: 42px;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            background: linear-gradient(to bottom, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 16px;
+            color: #888;
+            max-width: 80%;
+            margin: 0 auto 32px;
+            line-height: 1.6;
+        }
+
+        /* --- Scan Button --- */
+        .scan-trigger {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .scan-circle {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid var(--emerald);
+            opacity: 0.3;
+            animation: pulse 3s infinite;
+        }
+
+        .scan-circle:nth-child(2) { animation-delay: 1s; scale: 0.8; }
+        .scan-circle:nth-child(3) { animation-delay: 2s; scale: 1.2; }
+
+        .scan-btn {
+            width: 140px;
+            height: 140px;
+            background: var(--emerald);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 40px var(--glass-glow);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2;
+        }
+
+        .scan-btn:hover { transform: scale(1.1); box-shadow: 0 0 60px var(--emerald); }
+        .scan-btn i { font-size: 48px; margin-bottom: 8px; font-style: normal; }
+        .scan-btn span { font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 2px; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.3; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        /* --- Search & List --- */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .product-grid {
+            display: grid;
+            gap: 16px;
+            animation: fadeInUp 0.8s ease 0.4s backwards;
+        }
+
+        .product-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-bdr);
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            backdrop-filter: blur(20px);
+            transition: 0.3s;
+        }
+
+        .product-card:hover {
+            background: var(--glass-bdr);
+            border-color: var(--emerald);
+            transform: translateX(8px);
+        }
+
+        .product-img {
+            width: 70px;
+            height: 70px;
+            border-radius: 14px;
+            object-fit: cover;
+            background: #1a2e1d;
+        }
+
+        .product-info h3 { font-size: 17px; margin-bottom: 4px; }
+        .product-info p { font-size: 13px; color: #888; }
+        .product-badge {
+            margin-left: auto;
+            background: rgba(93, 176, 79, 0.1);
+            color: var(--emerald);
+            padding: 4px 10px;
+            border-radius: 99px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* --- Traceability View --- */
+        #view-result {
+            display: none;
+            padding-bottom: 40px;
+        }
+
+        .back-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            cursor: pointer;
+            color: #888;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .back-nav:hover { color: var(--emerald); }
+
+        .result-hero {
+            position: relative;
+            border-radius: 32px;
+            overflow: hidden;
+            margin-bottom: 32px;
+            height: 200px;
+        }
+
+        .result-hero img { width: 100%; height: 100%; object-fit: cover; }
+        .result-hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, var(--forest), transparent);
+        }
+
+        .result-title {
+            position: absolute;
+            bottom: 24px;
+            left: 24px;
+            z-index: 2;
+        }
+
+        .result-title h2 { font-family: var(--font-accent); font-size: 32px; }
+
+        /* --- Timeline --- */
+        .timeline {
+            position: relative;
+            padding-left: 24px;
+            margin-bottom: 40px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: var(--glass-bdr);
+        }
+
+        .step {
+            position: relative;
+            margin-bottom: 32px;
+        }
+
+        .step::before {
+            content: '';
+            position: absolute;
+            left: -28px;
+            top: 4px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--glass-bdr);
+            border: 2px solid var(--forest);
+            transition: 0.3s;
+        }
+
+        .step.done::before { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+
+        .step-head { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .step-role { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; color: var(--emerald); }
+        .step-date { font-size: 11px; color: #666; font-family: var(--font-mono); }
+        .step-content {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-bdr);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .step-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+        .step-desc { font-size: 13px; color: #888; line-height: 1.5; }
+        .step-gallery { display: flex; gap: 8px; margin-top: 12px; }
+        .step-gallery img { width: 80px; height: 60px; object-fit: cover; border-radius: 8px; }
+
+        /* --- Price Journey Card --- */
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-bdr);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(20px);
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .price-item b { color: #fff; font-family: var(--font-mono); font-size: 16px; }
+        .price-total {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--glass-bdr);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--emerald);
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .price-total b { font-size: 24px; }
+
+        /* --- Animations --- */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Scanner UI --- */
+        #scanner-overlay {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scanner-frame {
+            width: 280px;
+            height: 280px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scanner-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--emerald);
+            box-shadow: 0 0 20px var(--emerald);
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            50% { top: 100%; }
+            100% { top: 0; }
+        }
+
+        .scanner-close {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            color: #fff;
+            font-size: 32px;
+            cursor: pointer;
+        }
+
+        /* --- Language Toggle --- */
+        .lang-switch {
+            display: flex;
+            background: var(--glass-bg);
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-bdr);
+        }
+
+        .lang-btn {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .lang-btn.active { background: var(--emerald); color: #fff; }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div id="app-root">
+        
+        <!-- HOME VIEW -->
+        <div id="view-home">
+            <header>
+                <div class="logo"><i>🌿</i> <span id="txt-logo">Herb-Track</span></div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="lang-switch">
+                        <div class="lang-btn active" onclick="setLang('en')">EN</div>
+                        <div class="lang-btn" onclick="setLang('ta')">தமிழ்</div>
+                    </div>
+                    <button class="btn-icon" onclick="location.href='index.html'" title="Management Portal">🏢</button>
+                </div>
+            </header>
+
+            <section class="hero">
+                <h1 id="txt-hero-title">Verifying the Essence of Nature</h1>
+                <p id="txt-hero-sub">Scan your Ayurvedic product to unlock its full journey from sacred farms to your hands.</p>
+                
+                <div class="scan-trigger" onclick="startScan()">
+                    <div class="scan-circle"></div>
+                    <div class="scan-circle"></div>
+                    <div class="scan-circle"></div>
+                    <div class="scan-btn">
+                        <i>📸</i>
+                        <span id="txt-scan-btn">Scan QR</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="products">
+                <div class="section-header">
+                    <div class="section-title" id="txt-products-title">Verified Products</div>
+                    <div style="font-size: 12px; color: var(--emerald); font-weight: 700;">LIVE FEED ●</div>
+                </div>
+                
+                <div class="product-grid" id="product-list">
+                    <!-- Dynamic List -->
+                </div>
+            </section>
+        </div>
+
+        <!-- RESULT VIEW -->
+        <div id="view-result">
+            <div class="back-nav" onclick="showHome()">← <span id="txt-back">Back to Scan</span></div>
+            
+            <div class="result-hero" id="res-hero">
+                <img src="" id="res-img" alt="">
+                <div class="result-title">
+                    <h2 id="res-name">Ashwagandha</h2>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; color: var(--emerald); margin-bottom: 16px;" id="txt-price-title">Transparent Pricing</div>
+                <div class="price-item"><span id="txt-farm-price">Farmer Revenue</span><b id="res-p-farm">₹0</b></div>
+                <div class="price-item"><span id="txt-supply-price">Logistic & Storage</span><b id="res-p-supply">₹0</b></div>
+                <div class="price-item"><span id="txt-mfg-price">Processing & Quality</span><b id="res-p-mfg">₹0</b></div>
+                <div class="price-total"><span id="txt-retail-price">Retail Price</span><b id="res-p-retail">₹0</b></div>
+            </div>
+
+            <div class="section-title" style="margin-bottom: 24px;" id="txt-journey-title">The Traceability Story</div>
+            
+            <div class="timeline" id="res-timeline">
+                <!-- Dynamic Steps -->
+            </div>
+
+            <div class="card" style="background: linear-gradient(135deg, rgba(93,176,79,0.1), rgba(212,175,55,0.05)); border-color: var(--emerald);">
+                <div class="logo" style="margin-bottom: 12px; font-size: 18px;"><i>🌿</i> Ayurvedic Wisdom</div>
+                <div style="font-size: 14px; line-height: 1.7; color: #ccc;" id="res-wisdom">
+                    Traditional knowledge verified by modern traceability.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SCANNER OVERLAY -->
+    <div id="scanner-overlay">
+        <div class="scanner-close" onclick="stopScan()">✕</div>
+        <div style="margin-bottom: 40px; font-weight: 600; color: #aaa;" id="scan-status-text">Align QR Code within frame</div>
+        
+        <div class="scanner-frame" id="scan-frame">
+            <div class="scanner-line"></div>
+        </div>
+
+        <div style="margin-top: 40px; display: flex; flex-direction: column; align-items: center; gap: 20px;">
+            <div style="font-size: 14px; color: var(--emerald); letter-spacing: 2px; font-weight: 700;" id="scan-indicator">SCANNING...</div>
+            
+            <button class="card" style="margin: 0; padding: 12px 24px; display: flex; align-items: center; gap: 12px; cursor: pointer; border-radius: 16px;" onclick="document.getElementById('photo-input').click()">
+                <span style="font-size: 20px;">🖼️</span>
+                <span style="font-size: 14px; font-weight: 600;">Scan from Gallery</span>
+            </button>
+            <input type="file" id="photo-input" style="display: none;" accept="image/*" onchange="processPhotoScan(event)">
+        </div>
+    </div>
+
+    <!-- HIDDEN CANVAS FOR DECODING -->
+    <canvas id="scan-canvas" style="display: none;"></canvas>
+
+    <script>
+        // --- Shared DB Access ---
+        let DB = JSON.parse(localStorage.getItem('herbTrackDB')) || { batches: [] };
+        let LANG = localStorage.getItem('ht_lang_user') || 'en';
+
+        const UI = {
+            en: {
+                logo: "Herb-Track",
+                heroT: "Verifying the Essence of Nature",
+                heroS: "Scan your Ayurvedic product to unlock its full journey from sacred farms to your hands.",
+                scanB: "Scan QR",
+                prodT: "Verified Products",
+                back: "Back to Scan",
+                priceT: "Transparent Pricing",
+                farmP: "Farmer Revenue",
+                supplyP: "Logistic & Storage",
+                mfgP: "Processing & Quality",
+                retailP: "Retail Price",
+                journeyT: "The Traceability Story"
+            },
+            ta: {
+                logo: "மூலிகை-தடம்",
+                heroT: "இயற்கையின் சாரத்தை உறுதிப்படுத்துதல்",
+                heroS: "உங்கள் ஆயுர்வேத தயாரிப்பை ஸ்கேன் செய்து, பண்ணையிலிருந்து உங்கள் கைக்கு வந்த பயணத்தை அறியுங்கள்.",
+                scanB: "ஸ்கேன் செய்க",
+                prodT: "சரிபார்க்கப்பட்ட தயாரிப்புகள்",
+                back: "திரும்பிச் செல்",
+                priceT: "விலை வெளிப்படைத்தன்மை",
+                farmP: "விவசாயி வருமானம்",
+                supplyP: "போக்குவரத்து & சேமிப்பு",
+                mfgP: "உற்பத்தி & தரம்",
+                retailP: "விற்பனை விலை",
+                journeyT: "தயாரிப்பு பயண வரலாறு"
+            }
+        };
+
+        function setLang(l) {
+            LANG = l;
+            localStorage.setItem('ht_lang_user', l);
+            document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.innerText.toLowerCase() === l));
+            updateUIStrings();
+            renderProductList();
+        }
+
+        function updateUIStrings() {
+            const t = UI[LANG];
+            document.getElementById('txt-logo').innerText = t.logo;
+            document.getElementById('txt-hero-title').innerText = t.heroT;
+            document.getElementById('txt-hero-sub').innerText = t.heroS;
+            document.getElementById('txt-scan-btn').innerText = t.scanB;
+            document.getElementById('txt-products-title').innerText = t.prodT;
+            document.getElementById('txt-back').innerText = t.back;
+            document.getElementById('txt-price-title').innerText = t.priceT;
+            document.getElementById('txt-farm-price').innerText = t.farmP;
+            document.getElementById('txt-supply-price').innerText = t.supplyP;
+            document.getElementById('txt-mfg-price').innerText = t.mfgP;
+            document.getElementById('txt-retail-price').innerText = t.retailP;
+            document.getElementById('txt-journey-title').innerText = t.journeyT;
+        }
+
+        function safeImg(url, className = "") {
+            if (!url) return `<div class="img-fallback ${className}">🌿</div>`;
+            return `<img src="${url}" class="${className}" onerror="this.outerHTML='<div class=\'img-fallback ${className}\'>🌿</div>'">`;
+        }
+
+        function renderProductList() {
+            const list = document.getElementById('product-list');
+            try {
+                const ready = DB.batches.filter(b => b.status === 'qr_ready');
+                
+                if (ready.length === 0) {
+                    list.innerHTML = `<div style="text-align:center; padding:60px; color:#555; animation:fadeIn 1s ease;">
+                        <div style="font-size:48px; margin-bottom:16px;">🔍</div>
+                        <div style="font-weight:600; color:#888;">No verified products yet.</div>
+                        <div style="font-size:12px; margin-top:8px;">Add some batches in the management portal.</div>
+                    </div>`;
+                    return;
+                }
+
+                list.innerHTML = ready.map(b => `
+                    <div class="product-card" onclick="viewResult('${b.id}')">
+                        ${safeImg(b.product.prodImg, 'product-img')}
+                        <div class="product-info">
+                            <h3>${b.product.name}</h3>
+                            <p>${b.herb} · ${b.location}</p>
+                        </div>
+                        <div class="product-badge">✓ Verified</div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                list.innerHTML = `<div style="color:var(--rd); padding:20px;">System Error: Failed to load data.</div>`;
+            }
+        }
+
+        function viewResult(id) {
+            try {
+                const b = DB.batches.find(x => x.id === id);
+                if (!b) {
+                    alert("Batch ID #" + id + " not found in verified records.");
+                    return;
+                }
+
+                document.getElementById('res-hero').innerHTML = `
+                    ${safeImg(b.product.prodImg)}
+                    <div class="result-title">
+                        <h2>${b.product.name}</h2>
+                    </div>
+                `;
+
+                document.getElementById('res-p-farm').innerText = '₹' + (b.prices.farm || 0);
+                document.getElementById('res-p-supply').innerText = '₹' + (b.prices.supply || 0);
+                document.getElementById('res-p-mfg').innerText = '₹' + (b.prices.mfg || 0);
+                document.getElementById('res-p-retail').innerText = '₹' + (b.prices.retail || 0);
+
+                // Timeline
+                const tl = document.getElementById('res-timeline');
+                const steps = [
+                    { role: 'Farmer', title: b.farmer, desc: `${b.herb} harvested at ${b.location} using ${b.farm.method} methods.`, date: b.farm.harvestDate, img: b.farm.herbImg },
+                    { role: 'Logistics', title: b.supply?.vehicle || 'Transit', desc: `Transported at ${b.supply?.temp || '---'}°C in ${b.supply?.condition || 'Good'} condition.`, date: b.supply?.pickupDate, img: b.supply?.transImg },
+                    { role: 'Factory', title: 'Quality Assurance', desc: `Processed into ${b.product.name}. Batch ${b.product.batchNo} verified.`, date: b.product.expiry, img: b.product.procImg }
+                ];
+
+                tl.innerHTML = steps.map(s => `
+                    <div class="step done">
+                        <div class="step-head">
+                            <span class="step-role">${s.role}</span>
+                            <span class="step-date">${s.date || '---'}</span>
+                        </div>
+                        <div class="step-content">
+                            <div class="step-title">${s.title}</div>
+                            <div class="step-desc">${s.desc}</div>
+                            ${s.img ? `<div class="step-gallery">${safeImg(s.img)}</div>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+
+                const wisdom = HERB_KNOWLEDGE[b.herb] || "Traditional knowledge verified by modern traceability.";
+                document.getElementById('res-wisdom').innerText = wisdom;
+
+                document.getElementById('view-home').style.display = 'none';
+                document.getElementById('view-result').style.display = 'block';
+                window.scrollTo(0, 0);
+            } catch (e) {
+                console.error(e);
+                alert("Something went wrong while loading the result.");
+            }
+        }
+
+        const HERB_KNOWLEDGE = {
+            Tulsi: "Known as 'The Queen of Herbs'. Balances Kapha and Vata doshas. Excellent for respiratory health.",
+            Ashwagandha: "Sanskrit for 'Smell of Horse'. Excellent for vitality and stress relief.",
+            Neem: "The Village Pharmacy. Powerful blood purifier and skin healer.",
+            Brahmi: "Pure Medhya Rasayana (Mind Rejuvenator). Enhances memory and focus.",
+            Turmeric: "The Golden Spice. Potent anti-inflammatory and natural immunity booster."
+        };
+
+        function showHome() {
+            document.getElementById('view-home').style.display = 'block';
+            document.getElementById('view-result').style.display = 'none';
+        }
+
+        function startScan() {
+            document.getElementById('scanner-overlay').style.display = 'flex';
+            document.getElementById('scan-indicator').innerText = "SCANNING...";
+            document.getElementById('scan-status-text').innerText = "Align QR Code within frame";
+            document.getElementById('scan-frame').style.opacity = "1";
+            
+            // Simulate camera scan for demo
+            setTimeout(() => {
+                const ready = DB.batches.filter(b => b.status === 'qr_ready');
+                if (ready.length > 0 && document.getElementById('scanner-overlay').style.display === 'flex') {
+                    // Only auto-scan if they haven't uploaded a photo yet
+                    if (document.getElementById('scan-indicator').innerText === "SCANNING...") {
+                        stopScan();
+                        viewResult(ready[0].id);
+                    }
+                }
+            }, 3000);
+        }
+
+        async function processPhotoScan(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const indicator = document.getElementById('scan-indicator');
+            const statusText = document.getElementById('scan-status-text');
+            const frame = document.getElementById('scan-frame');
+
+            indicator.innerText = "PROCESSING PHOTO...";
+            statusText.innerText = "Reading image data...";
+            frame.style.opacity = "0.3";
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.getElementById('scan-canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+                    if (code) {
+                        try {
+                            const url = new URL(code.data);
+                            const batchId = url.searchParams.get('batch');
+                            if (batchId) {
+                                indicator.innerText = "VERIFIED ✓";
+                                setTimeout(() => {
+                                    stopScan();
+                                    viewResult(batchId);
+                                }, 800);
+                            } else {
+                                throw new Error("Invalid QR");
+                            }
+                        } catch (err) {
+                            indicator.innerText = "INVALID QR CODE";
+                            statusText.innerText = "This QR is not from Herb-Track Pro.";
+                            frame.style.opacity = "1";
+                        }
+                    } else {
+                        indicator.innerText = "NO QR FOUND";
+                        statusText.innerText = "Could not find a QR code in this photo.";
+                        frame.style.opacity = "1";
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function stopScan() {
+            document.getElementById('scanner-overlay').style.display = 'none';
+        }
+
+        // Init
+        updateUIStrings();
+        renderProductList();
+
+    </script>
+</body>
+</html>

@@ -430,6 +430,7 @@ body::before {
       <input type="text" placeholder="Search batches…" id="searchInp" oninput="doSearch(this.value)" onfocus="showSearchPanel()">
     </div>
     <div class="topright">
+      <button class="icon-btn" onclick="location.href='herb-user.html'" title="View User App">📱</button>
       <button class="icon-btn" onclick="toggleNotif()" title="Notifications">🔔<span class="notif-dot" id="notifDot"></span></button>
       <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">🌙</button>
       <button class="icon-btn" onclick="toggleLang()" id="langBtn" title="Language">🌐</button>
@@ -1180,7 +1181,19 @@ function customerHome(){
   const ready=DB.batches.filter(b=>b.status==='qr_ready');
   R(`<div class="ptitle">${tx('verify')}</div>
     <div class="psub">${LANG==='ta'?'QR குறியீட்டை ஸ்கேன் செய்து சரிபாருங்கள்':'Scan QR or tap a verified product'}</div>
-    <div style="border:2px dashed var(--bdr2);border-radius:12px;padding:26px;text-align:center;margin-bottom:16px;cursor:pointer;" onclick="showToast('Camera — use real device')">
+    
+    <div class="sc" style="margin-bottom:20px; background:linear-gradient(135deg, var(--gdim), var(--pudim)); border-color:var(--g); cursor:pointer;" onclick="location.href='herb-user.html'">
+        <div style="display:flex; align-items:center; gap:16px;">
+            <div style="font-size:32px;">✨</div>
+            <div>
+                <div style="font-size:16px; font-weight:700; color:var(--tx)">Switch to Premium User Portal</div>
+                <div style="font-size:12px; color:var(--tx3)">Experience high-end traceability & 3D verification</div>
+            </div>
+            <div style="margin-left:auto; font-size:20px;">→</div>
+        </div>
+    </div>
+
+    <div style="border:2px dashed var(--bdr2);border-radius:12px;padding:26px;text-align:center;margin-bottom:16px;cursor:pointer;" onclick="location.href='herb-user.html'">
       <div style="font-size:36px;margin-bottom:6px">📷</div>
       <div style="font-size:14px;font-weight:500;color:var(--tx)">${LANG==='ta'?'QR ஸ்கேன் செய்க':'Tap to scan QR code'}</div>
       <div style="font-size:11px;color:var(--tx3);margin-top:3px">${LANG==='ta'?'கேமரா திறக்கும்':'Opens camera on real device'}</div>
