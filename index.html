@@ -506,6 +506,9 @@ const defaultDB = {
     {id:'B001',herb:'Tulsi',location:'Coimbatore',gps:'11.0168°N 76.9558°E',farmer:'Suresh Kumar',
      status:'qr_ready',createdAt:'2026-04-29T08:00:00',hash:genHash(),
      prices:{farm:450,supply:120,mfg:300,retail:1250},
+     aiQuality:{score:98.4,confidence:0.99,report:'Premium grade detected. High eugenol content confirmed.'},
+     healthStatus:{status:'Healthy',details:'No fungal or bacterial infections detected in cultivation phase.'},
+     blockchain:{verified:true,block:7422901,txHash:genHash(),nodes:14},
      farm:{plantDate:TODAY,harvestDate:TODAY,method:'Organic',fertilizer:'Vermicompost',
            herbImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Ocimum_tenuiflorum3.jpg/320px-Ocimum_tenuiflorum3.jpg',
            farmImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Ocimum_tenuiflorum3.jpg/320px-Ocimum_tenuiflorum3.jpg'},
@@ -522,6 +525,9 @@ const defaultDB = {
     {id:'B002',herb:'Ashwagandha',location:'Madurai',gps:'9.9252°N 78.1198°E',farmer:'Ravi Sharma',
      status:'farm_done',createdAt:'2026-04-30T09:00:00',hash:genHash(),
      prices:{farm:800,supply:0,mfg:0,retail:0},
+     aiQuality:{score:94.2,confidence:0.97,report:'Standard medicinal grade. Optimal withanolide concentration.'},
+     healthStatus:{status:'Early Rust',details:'Minor rust spots detected; treated with organic neem oil.'},
+     blockchain:{verified:false,block:0,txHash:null,nodes:0},
      farm:{plantDate:TODAY,harvestDate:TODAY,method:'Organic',fertilizer:'Neem cake',herbImg:null,farmImg:null},
      supply:null,product:null,reviews:[],
      audit:[{time:TODAY+' 09:00',role:'Farmer',txt:'Batch created',sub:'Awaiting supplier'}]}
@@ -530,6 +536,7 @@ const defaultDB = {
   drafts:[
     {id:'D001',herb:'Brahmi',location:'Salem',savedAt:'2026-04-30 11:00',step:2}
   ],
+  scanHistory:[],
   notifications:[
     {id:'n1',title:'New batch B002',body:'Ashwagandha from Madurai awaiting your transport update',time:'9:00 AM',unread:true,role:'supplier'},
     {id:'n2',title:'QR Ready — B001',body:'Tulsi Immunity Capsules QR code generated successfully',time:'2:00 PM',unread:true,role:'all'},
@@ -786,6 +793,20 @@ function adminDash(){
       <div class="sc"><div class="slbl">${tx('qrReady')}</div><div class="sval green">${qr}</div></div>
     </div>
 
+    <!-- HEATMAP SIMULATION -->
+    <div class="chart-wrap" style="height:220px; position:relative; overflow:hidden; background:#071006;">
+      <div class="chart-title">Global Scan Activity (Live)</div>
+      <div style="position:absolute; inset:0; opacity:0.1; background:url('https://www.transparenttextures.com/patterns/stardust.png')"></div>
+      <div style="position:absolute; inset:20px; border:1px solid var(--bdr); border-radius:12px; display:flex; align-items:center; justify-content:center;">
+        <div style="color:var(--tx3); font-size:10px; text-transform:uppercase; letter-spacing:2px;">Geo-Tracking Nodes Active</div>
+        <!-- Pulse dots -->
+        <div style="position:absolute; top:20%; left:30%; width:8px; height:8px; background:var(--g); border-radius:50%; box-shadow:0 0 15px var(--g); animation:pulse 2s infinite;"></div>
+        <div style="position:absolute; top:60%; left:70%; width:6px; height:6px; background:var(--pu); border-radius:50%; box-shadow:0 0 10px var(--pu); animation:pulse 3s infinite;"></div>
+        <div style="position:absolute; top:40%; left:50%; width:10px; height:10px; background:var(--am); border-radius:50%; box-shadow:0 0 20px var(--am); animation:pulse 2.5s infinite;"></div>
+      </div>
+      <div style="position:absolute; bottom:15px; right:15px; font-family:var(--fm); font-size:9px; color:var(--gl);">UPTIME: 99.99% · LATENCY: 24ms</div>
+    </div>
+
     <!-- BAR CHART -->
     <div class="chart-wrap">
       <div class="chart-title">Batch stage distribution</div>
@@ -998,24 +1019,43 @@ function addBatch(){
       ${imgField('f_himg','Herb photo')}`},
     {title:'Farm photo',sub:'Upload proof',html:`
       <div class="note note-g" style="margin-bottom:12px">📸 Upload farm / field photo</div>
-      ${imgField('f_fimg','Farm photo')}`}
+      ${imgField('f_fimg','Farm photo')}`},
+    {title:'AI Health Analysis',sub:'Disease detection',html:`
+      <div class="note note-p" style="margin-bottom:12px">🤖 AI Leaf Analysis (Beta)</div>
+      <div style="background:var(--bg3); padding:16px; border-radius:12px; border:1px solid var(--bdr2);">
+        <div class="mfi"><label>Disease Status</label>
+          <select id="f_health_status">
+            <option value="Healthy">Healthy ✓</option>
+            <option value="Early Rust">Early Rust Detected ⚠️</option>
+            <option value="Leaf Spot">Leaf Spot detected ⚠️</option>
+            <option value="Blight">Early Blight ⚠️</option>
+          </select>
+        </div>
+        <div class="mfi"><label>Analysis Notes</label>
+          <textarea id="f_health_notes" placeholder="e.g. No fungal infections detected. Optimal leaf health."></textarea>
+        </div>
+      </div>`}
   ],[
     {validate:()=>{let ok=true;if(!document.getElementById('f_name').value){showErr('err_fn');ok=false;}else clearErr('err_fn');return ok;},
      save:()=>{fd.herb=document.getElementById('f_herb').value;fd.loc=document.getElementById('f_loc').value;fd.method=document.getElementById('f_meth').value;fd.name=document.getElementById('f_name').value;}},
     {validate:()=>{let ok=true;if(document.getElementById('f_plant').value!==TODAY){showErr('err_fp');ok=false;}else clearErr('err_fp');if(document.getElementById('f_harvest').value!==TODAY){showErr('err_fh');ok=false;}else clearErr('err_fh');return ok;},
      save:()=>{fd.pd=document.getElementById('f_plant').value;fd.hd=document.getElementById('f_harvest').value;fd.fert=document.getElementById('f_fert').value||'Compost';}},
     {validate:()=>{if(!hasImg('f_himg')){showErr('err_f_himg');return false;}return true;},save:()=>{fd.hi=getImg('f_himg');}},
-    {validate:()=>{if(!hasImg('f_fimg')){showErr('err_f_fimg');return false;}return true;},
+    {validate:()=>{if(!hasImg('f_fimg')){showErr('err_f_fimg');return false;}return true;},save:()=>{fd.fi=getImg('f_fimg');}},
+    {validate:()=>true,
      save:()=>{
-       fd.fi=getImg('f_fimg');
        const id='B00'+DB.nb++;
        const ts=new Date().toISOString().slice(0,16).replace('T',' ');
+       const healthStatus = document.getElementById('f_health_status').value;
+       const healthNotes = document.getElementById('f_health_notes').value || "No disease detected.";
+       
        DB.batches.unshift({id,herb:fd.herb,location:fd.loc,gps:'Auto GPS',farmer:fd.name,status:'farm_done',createdAt:new Date().toISOString(),
+         healthStatus:{status:healthStatus,details:healthNotes},
          farm:{plantDate:fd.pd,harvestDate:fd.hd,method:fd.method,fertilizer:fd.fert,herbImg:fd.hi,farmImg:fd.fi},
          supply:null,product:null,reviews:[],
-         audit:[{time:ts,role:'Farmer',txt:'Batch created',sub:fd.herb+' uploaded with photos'}]});
+         audit:[{time:ts,role:'Farmer',txt:'Batch created',sub:fd.herb+' uploaded with AI health check'}]});
        pushNotif('New batch '+id,fd.herb+' from '+fd.name+' awaiting supplier','supplier');
-       showToast('Batch #'+id+' created ✓');farmerHome();
+       showToast('Batch #'+id+' created with AI Health check ✓');farmerHome();
      }}
   ]);
 }
@@ -1136,22 +1176,44 @@ function createProd(id){
     {title:'Final product photo',sub:'Finished product',html:`
       <div class="note note-g" style="margin-bottom:12px">📸 Photo of sealed final product</div>
       ${imgField('m_fi','Final product photo')}
-      <div class="note note-g" style="margin-top:10px">🔐 QR will be generated after this step</div>`}
+      <div class="note note-g" style="margin-top:10px">🔐 QR will be generated after this step</div>`},
+    {title:'AI Quality Analysis',sub:'Purity prediction',html:`
+      <div class="note note-p" style="margin-bottom:12px">🤖 AI Purity Analysis (Simulated)</div>
+      <div style="background:var(--bg3); padding:16px; border-radius:12px; border:1px solid var(--bdr2);">
+        <div class="mfi"><label>Purity Index (%)</label>
+          <input type="number" id="m_ai_score" value="98.4" step="0.1" min="0" max="100">
+        </div>
+        <div class="mfi"><label>Analysis Report</label>
+          <textarea id="m_ai_report">Premium grade detected. High active compound concentration confirmed via AI scan.</textarea>
+        </div>
+        <button class="bmain" onclick="this.innerText='Scanning...';setTimeout(()=>this.innerText='Scan Complete',1500)" style="font-size:12px; padding:8px;">Run AI Scan</button>
+      </div>`}
   ],[
     {validate:()=>{let ok=true;if(!document.getElementById('m_n').value){showErr('err_mn');ok=false;}else clearErr('err_mn');if(!document.getElementById('m_b').value){showErr('err_mb');ok=false;}else clearErr('err_mb');return ok;},
      save:()=>{md.name=document.getElementById('m_n').value;md.batchNo=document.getElementById('m_b').value;}},
     {validate:()=>{if(!document.getElementById('m_i').value){showErr('err_mi');return false;}clearErr('err_mi');return true;},
      save:()=>{md.expiry=document.getElementById('m_e').value;md.ingr=document.getElementById('m_i').value;md.units=document.getElementById('m_u').value;}},
     {validate:()=>{if(!hasImg('m_pi')){showErr('err_m_pi');return false;}return true;},save:()=>{md.procImg=getImg('m_pi');}},
-    {validate:()=>{if(!hasImg('m_fi')){showErr('err_m_fi');return false;}return true;},
+    {validate:()=>{if(!hasImg('m_fi')){showErr('err_m_fi');return false;}return true;},save:()=>{md.prodImg=getImg('m_fi');}},
+    {validate:()=>true,
      save:()=>{
-       md.prodImg=getImg('m_fi');b.product={...md};b.status='qr_ready';DB.np++;
+       b.product={...md};b.status='qr_ready';DB.np++;
        b.prices.mfg=document.getElementById('m_c').value;
        b.prices.retail=document.getElementById('m_r').value;
+       
+       const aiScore = parseFloat(document.getElementById('m_ai_score').value);
+       const aiReport = document.getElementById('m_ai_report').value;
+       b.aiQuality = { score: aiScore, confidence: 99, report: aiReport };
+       
+       // Blockchain Simulation
+       b.blockchain = { verified: true, block: Math.floor(Math.random()*10000000), txHash: genHash(), nodes: 12 + Math.floor(Math.random()*10) };
+       
        const ts=new Date().toISOString().slice(0,16).replace('T',' ');
        b.audit.push({time:ts,role:'Manufacturer',txt:'Product created + QR generated',sub:md.name+' · '+md.batchNo});
+       b.audit.push({time:ts,role:'System',txt:'Blockchain Minted',sub:'Transaction: '+b.blockchain.txHash});
+       
        pushNotif('QR Ready — '+b.id,md.name+' QR code generated','all');
-       showToast('QR generated for '+md.batchNo+' ✓');
+       showToast('QR generated & Blockchain Minted ✓');
        showQRFinal(id);
      }}
   ]);

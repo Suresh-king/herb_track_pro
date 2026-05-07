@@ -599,6 +599,194 @@
             100% { transform: scale(1.05, 1.15); opacity: 0; }
         }
 
+        /* --- Authenticity Shield --- */
+        .auth-shield {
+            background: linear-gradient(135deg, #00ff88 0%, #00d2ff 100%);
+            border-radius: 20px;
+            padding: 2px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.2);
+        }
+
+        .auth-inner {
+            background: #081209;
+            border-radius: 18px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .auth-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #00ff88;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            position: relative;
+        }
+
+        .auth-icon::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border: 2px solid #00ff88;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .auth-text b { display: block; font-size: 16px; color: #fff; }
+        .auth-text span { font-size: 11px; color: #00ff88; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- Scan History --- */
+        .history-section {
+            margin-bottom: 32px;
+            animation: fadeInUp 0.8s ease 0.5s backwards;
+        }
+
+        .history-scroll {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 4px 4px 16px;
+            scrollbar-width: none;
+        }
+
+        .history-scroll::-webkit-scrollbar { display: none; }
+
+        .history-item {
+            flex: 0 0 140px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-bdr);
+            border-radius: 16px;
+            padding: 12px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .history-item:hover { background: var(--glass-bdr); border-color: var(--emerald); }
+        .history-item img { width: 50px; height: 50px; border-radius: 12px; object-fit: cover; margin-bottom: 8px; }
+        .history-item h4 { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .history-item p { font-size: 10px; color: #666; margin-top: 2px; }
+
+        /* --- AI Analysis & Disease --- */
+        .ai-card {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.05), rgba(0, 210, 255, 0.05));
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-card::before {
+            content: 'AI PREDICTION';
+            position: absolute;
+            top: 10px;
+            right: -25px;
+            background: var(--emerald);
+            color: #000;
+            font-size: 8px;
+            font-weight: 900;
+            padding: 4px 30px;
+            transform: rotate(45deg);
+        }
+
+        .progress-track {
+            height: 6px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 3px;
+            margin: 12px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00d2ff);
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* --- Map Journey --- */
+        .map-box {
+            height: 180px;
+            background: #0a150c;
+            border-radius: 20px;
+            border: 1px solid var(--glass-bdr);
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-overlay {
+            position: absolute;
+            inset: 0;
+            background: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            opacity: 0.1;
+        }
+
+        .map-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--emerald);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--emerald);
+        }
+
+        .map-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--emerald), transparent);
+            transform-origin: left center;
+            opacity: 0.3;
+        }
+
+        /* --- Live Blockchain Verification --- */
+        .live-verify {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+            font-size: 11px;
+            color: #888;
+        }
+
+        .verify-dot {
+            width: 8px;
+            height: 8px;
+            background: #5db04f;
+            border-radius: 50%;
+            animation: pulse 1s infinite;
+        }
+
+        .node-count {
+            color: var(--emerald);
+            font-weight: 700;
+        }
+
+        /* --- Fake Alert --- */
+        .fake-warning {
+            background: rgba(192, 64, 64, 0.1);
+            border: 1px solid #c04040;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 24px;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
     </style>
 </head>
 <body>
@@ -639,6 +827,16 @@
                 </div>
             </section>
 
+            <section class="history-section" id="history-section" style="display: none;">
+                <div class="section-header">
+                    <div class="section-title" id="txt-history-title">Recent Scans</div>
+                    <div style="font-size: 12px; color: #666;" onclick="clearHistory()">Clear</div>
+                </div>
+                <div class="history-scroll" id="history-list">
+                    <!-- History Items -->
+                </div>
+            </section>
+
             <section class="products">
                 <div class="section-header">
                     <div class="section-title" id="txt-products-title">Verified Products</div>
@@ -662,6 +860,18 @@
                 </div>
             </div>
 
+            <!-- Authenticity Shield -->
+            <div class="auth-shield">
+                <div class="auth-inner">
+                    <div class="auth-icon">🛡️</div>
+                    <div class="auth-text">
+                        <b id="txt-auth-title">Authenticity Verified</b>
+                        <span id="res-auth-id">ID: #00000000</span>
+                    </div>
+                    <div style="margin-left: auto; color: #00ff88; font-size: 20px;">✓</div>
+                </div>
+            </div>
+
             <div class="card">
                 <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; color: var(--emerald); margin-bottom: 16px;" id="txt-price-title">Transparent Pricing</div>
                 <div class="price-item"><span id="txt-farm-price">Farmer Revenue</span><b id="res-p-farm">₹0</b></div>
@@ -674,6 +884,28 @@
                 <div class="scientific-title">🧪 QUALITY ANALYSIS REPORT</div>
                 <div class="detail-grid" id="res-lab-stats">
                     <!-- Lab Data -->
+                </div>
+            </div>
+
+            <!-- AI & Disease Detection -->
+            <div class="card ai-card">
+                <div class="scientific-title">🤖 AI QUALITY PREDICTION</div>
+                <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                    <div style="font-size: 28px; font-weight: 800; color: #fff;" id="res-ai-score">98.4%</div>
+                    <div style="font-size: 11px; color: var(--emerald); font-weight: 700;">CONFIDENCE: <span id="res-ai-conf">99%</span></div>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="res-ai-bar"></div></div>
+                <p style="font-size: 12px; color: #aaa; line-height: 1.5;" id="res-ai-report">Premium grade detected. High active compounds confirmed.</p>
+                
+                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <div class="scientific-title">🌿 DISEASE DETECTION</div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div id="res-health-icon" style="font-size: 20px;">✅</div>
+                        <div>
+                            <div style="font-size: 14px; font-weight: 700; color: #fff;" id="res-health-status">Healthy</div>
+                            <div style="font-size: 11px; color: #888;" id="res-health-desc">No fungal or bacterial infections detected.</div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -690,6 +922,12 @@
             </div>
 
             <div class="section-title" style="margin-bottom: 24px;" id="txt-journey-title">The Traceability Story</div>
+
+            <!-- Journey Map -->
+            <div class="map-box" id="res-map">
+                <div class="map-overlay"></div>
+                <!-- Dynamic Map Elements -->
+            </div>
             
             <div class="timeline" id="res-timeline">
                 <!-- Dynamic Steps -->
@@ -699,6 +937,10 @@
                 <div class="scientific-title">⛓️ BLOCKCHAIN VERIFICATION LEDGER</div>
                 <div class="blockchain-log" id="res-blockchain-log">
                     <!-- Log Entries -->
+                </div>
+                <div class="live-verify">
+                    <div class="verify-dot"></div>
+                    <div>Live Verification: <span class="node-count" id="res-nodes">14</span> Nodes Online</div>
                 </div>
             </div>
 
@@ -754,7 +996,8 @@
 
     <script>
         // --- Shared DB Access ---
-        let DB = JSON.parse(localStorage.getItem('herbTrackDB')) || { batches: [] };
+        let DB = JSON.parse(localStorage.getItem('herbTrackDB')) || { batches: [], scanHistory: [] };
+        if (!DB.scanHistory) DB.scanHistory = [];
         let LANG = localStorage.getItem('ht_lang_user') || 'en';
 
         const UI = {
@@ -770,7 +1013,12 @@
                 supplyP: "Logistic & Storage",
                 mfgP: "Processing & Quality",
                 retailP: "Retail Price",
-                journeyT: "The Traceability Story"
+                journeyT: "The Traceability Story",
+                historyT: "Recent Scans",
+                authT: "Authenticity Verified",
+                aiT: "AI Quality Analysis",
+                diseaseT: "Disease Detection",
+                blockchainT: "Blockchain Verification"
             },
             ta: {
                 logo: "மூலிகை-தடம்",
@@ -784,7 +1032,12 @@
                 supplyP: "போக்குவரத்து & சேமிப்பு",
                 mfgP: "உற்பத்தி & தரம்",
                 retailP: "விற்பனை விலை",
-                journeyT: "தயாரிப்பு பயண வரலாறு"
+                journeyT: "தயாரிப்பு பயண வரலாறு",
+                historyT: "சமீபத்திய ஸ்கேன்கள்",
+                authT: "உண்மைத்தன்மை உறுதி செய்யப்பட்டது",
+                aiT: "AI தர பகுப்பாய்வு",
+                diseaseT: "நோய் கண்டறிதல்",
+                blockchainT: "பிளாக்செயின் சரிபார்ப்பு"
             }
         };
 
@@ -810,11 +1063,52 @@
             document.getElementById('txt-mfg-price').innerText = t.mfgP;
             document.getElementById('txt-retail-price').innerText = t.retailP;
             document.getElementById('txt-journey-title').innerText = t.journeyT;
+            document.getElementById('txt-history-title').innerText = t.historyT;
+            document.getElementById('txt-auth-title').innerText = t.authT;
         }
 
         function safeImg(url, className = "") {
             if (!url) return `<div class="img-fallback ${className}">🌿</div>`;
             return `<img src="${url}" class="${className}" onerror="this.outerHTML='<div class=\'img-fallback ${className}\'>🌿</div>'">`;
+        }
+
+        function renderHistory() {
+            const hist = document.getElementById('history-section');
+            const list = document.getElementById('history-list');
+            if (DB.scanHistory.length === 0) {
+                hist.style.display = 'none';
+                return;
+            }
+            hist.style.display = 'block';
+            list.innerHTML = DB.scanHistory.slice(0, 10).map(h => {
+                const b = DB.batches.find(x => x.id === h.batchId);
+                if (!b) return '';
+                return `
+                    <div class="history-item" onclick="viewResult('${b.id}')">
+                        ${safeImg(b.product.prodImg)}
+                        <h4>${b.product.name}</h4>
+                        <p>${new Date(h.timestamp).toLocaleDateString()}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addHistory(batchId) {
+            const exists = DB.scanHistory.findIndex(h => h.batchId === batchId);
+            if (exists !== -1) DB.scanHistory.splice(exists, 1);
+            DB.scanHistory.unshift({
+                batchId,
+                timestamp: Date.now(),
+                location: 'Current User Location'
+            });
+            localStorage.setItem('herbTrackDB', JSON.stringify(DB));
+            renderHistory();
+        }
+
+        function clearHistory() {
+            DB.scanHistory = [];
+            localStorage.setItem('herbTrackDB', JSON.stringify(DB));
+            renderHistory();
         }
 
         function renderProductList() {
@@ -850,9 +1144,11 @@
             try {
                 const b = DB.batches.find(x => x.id === id);
                 if (!b) {
-                    alert("Batch ID #" + id + " not found in verified records.");
+                    showFakeAlert(id);
                     return;
                 }
+                
+                addHistory(id);
 
                 document.getElementById('res-hero').innerHTML = `
                     ${safeImg(b.product.prodImg)}
@@ -887,11 +1183,35 @@
                 // Blockchain Log
                 const log = document.getElementById('res-blockchain-log');
                 const genHash = () => '0x' + Math.random().toString(16).substr(2, 40);
+                const bc = b.blockchain || { verified: true, block: 7422901, txHash: genHash(), nodes: 14 };
+                
                 log.innerHTML = `
-                    <div><b>BLOCK:</b> 7,422,901 | <b>HASH:</b> ${genHash()}</div>
+                    <div><b>BLOCK:</b> ${bc.block || '7,422,901'} | <b>HASH:</b> ${bc.txHash || genHash()}</div>
                     <div><b>STATUS:</b> Verified on ETH Ledger</div>
                     <div><b>FARM_NODE:</b> ${b.location || 'Coimbatore'} | <b>SIG:</b> v3_auth</div>
                 `;
+                document.getElementById('res-nodes').innerText = bc.nodes || 14;
+                document.getElementById('res-auth-id').innerText = "ID: #" + (b.product.batchNo || b.id);
+
+                // AI & Health Data
+                const ai = b.aiQuality || { score: 98.4, confidence: 99, report: 'Premium grade detected. High active compounds confirmed.' };
+                const health = b.healthStatus || { status: 'Healthy', details: 'No infections detected.' };
+                
+                document.getElementById('res-ai-score').innerText = (ai.score || 0).toFixed(1) + "%";
+                document.getElementById('res-ai-conf').innerText = (ai.confidence || 0) + "%";
+                document.getElementById('res-ai-report').innerText = ai.report;
+                document.getElementById('res-ai-bar').style.width = "0%";
+                
+                document.getElementById('res-health-status').innerText = health.status;
+                document.getElementById('res-health-desc').innerText = health.details;
+                document.getElementById('res-health-icon').innerText = health.status === 'Healthy' ? '✅' : '⚠️';
+
+                setTimeout(() => {
+                    document.getElementById('res-ai-bar').style.width = (ai.score || 0) + "%";
+                }, 500);
+
+                // Map
+                renderMap(b.location);
 
                 // Timeline (Extended to 6 stages)
                 const tl = document.getElementById('res-timeline');
@@ -1052,9 +1372,72 @@
             document.getElementById('scanner-overlay').style.display = 'none';
         }
 
+        function showFakeAlert(id) {
+            const root = document.getElementById('app-root');
+            const alertHtml = `
+                <div id="fake-alert" class="fake-warning" style="margin-top: 40px;">
+                    <div style="font-size: 48px; margin-bottom: 16px;">🚫</div>
+                    <h2 style="color: #fff; margin-bottom: 10px;">Warning: Fake Product</h2>
+                    <p style="color: #e06060; font-size: 14px; line-height: 1.5;">
+                        Batch ID <b>#${id}</b> could not be verified in our blockchain ledger. 
+                        This product may be counterfeit or from an unauthorized source.
+                    </p>
+                    <button class="scan-btn" onclick="document.getElementById('fake-alert').remove()" style="width: auto; height: auto; padding: 12px 24px; border-radius: 12px; margin: 20px auto 0; font-size: 12px;">Dismiss</button>
+                </div>
+            `;
+            const home = document.getElementById('view-home');
+            home.insertAdjacentHTML('afterbegin', alertHtml);
+            window.scrollTo(0, 0);
+        }
+
+        function renderMap(loc) {
+            const map = document.getElementById('res-map');
+            const points = [
+                { x: 20, y: 70, label: 'Farm' },
+                { x: 50, y: 30, label: 'Mfg' },
+                { x: 80, y: 60, label: 'You' }
+            ];
+            
+            map.innerHTML = '<div class="map-overlay"></div>';
+            points.forEach((p, i) => {
+                const dot = document.createElement('div');
+                dot.className = 'map-dot';
+                dot.style.left = p.x + '%';
+                dot.style.top = p.y + '%';
+                map.appendChild(dot);
+                
+                const lbl = document.createElement('div');
+                lbl.innerText = p.label;
+                lbl.style.position = 'absolute';
+                lbl.style.left = p.x + '%';
+                lbl.style.top = (p.y + 6) + '%';
+                lbl.style.fontSize = '8px';
+                lbl.style.color = '#888';
+                lbl.style.transform = 'translateX(-50%)';
+                map.appendChild(lbl);
+                
+                if (i < points.length - 1) {
+                    const next = points[i+1];
+                    const line = document.createElement('div');
+                    line.className = 'map-line';
+                    const dx = next.x - p.x;
+                    const dy = next.y - p.y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                    
+                    line.style.left = p.x + '%';
+                    line.style.top = p.y + '%';
+                    line.style.width = dist + '%';
+                    line.style.transform = `rotate(${angle}deg)`;
+                    map.appendChild(line);
+                }
+            });
+        }
+
         // Init
         updateUIStrings();
         renderProductList();
+        renderHistory();
 
     </script>
 </body>
