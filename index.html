@@ -1037,7 +1037,13 @@ function addBatch(){
       </div>`}
   ],[
     {validate:()=>{let ok=true;if(!document.getElementById('f_name').value){showErr('err_fn');ok=false;}else clearErr('err_fn');return ok;},
-     save:()=>{fd.herb=document.getElementById('f_herb').value;fd.loc=document.getElementById('f_loc').value;fd.method=document.getElementById('f_meth').value;fd.name=document.getElementById('f_name').value;}},
+     save:()=>{
+       fd.herb=document.getElementById('f_herb').value;
+       fd.loc=document.getElementById('f_loc').value;
+       fd.method=document.getElementById('f_meth').value;
+       fd.name=document.getElementById('f_name').value;
+       fd.price=document.getElementById('f_price').value;
+     }},
     {validate:()=>{let ok=true;if(document.getElementById('f_plant').value!==TODAY){showErr('err_fp');ok=false;}else clearErr('err_fp');if(document.getElementById('f_harvest').value!==TODAY){showErr('err_fh');ok=false;}else clearErr('err_fh');return ok;},
      save:()=>{fd.pd=document.getElementById('f_plant').value;fd.hd=document.getElementById('f_harvest').value;fd.fert=document.getElementById('f_fert').value||'Compost';}},
     {validate:()=>{if(!hasImg('f_himg')){showErr('err_f_himg');return false;}return true;},save:()=>{fd.hi=getImg('f_himg');}},
@@ -1051,6 +1057,7 @@ function addBatch(){
        
        DB.batches.unshift({id,herb:fd.herb,location:fd.loc,gps:'Auto GPS',farmer:fd.name,status:'farm_done',createdAt:new Date().toISOString(),
          healthStatus:{status:healthStatus,details:healthNotes},
+         prices:{farm:fd.price||0,supply:0,mfg:0,retail:0},
          farm:{plantDate:fd.pd,harvestDate:fd.hd,method:fd.method,fertilizer:fd.fert,herbImg:fd.hi,farmImg:fd.fi},
          supply:null,product:null,reviews:[],
          audit:[{time:ts,role:'Farmer',txt:'Batch created',sub:fd.herb+' uploaded with AI health check'}]});
@@ -1112,14 +1119,18 @@ function supUpdate(id){
       ${imgField('s_pi','Packaging photo')}`}
   ],[
     {validate:()=>{let ok=true;if(!document.getElementById('s_v').value){showErr('err_sv');ok=false;}else clearErr('err_sv');if(document.getElementById('s_p').value!==TODAY){showErr('err_sp');ok=false;}else clearErr('err_sp');return ok;},
-     save:()=>{sd.vehicle=document.getElementById('s_v').value;sd.pickupDate=document.getElementById('s_p').value;}},
+     save:()=>{
+       sd.vehicle=document.getElementById('s_v').value;
+       sd.pickupDate=document.getElementById('s_p').value;
+       sd.price=document.getElementById('s_price').value;
+     }},
     {validate:()=>{let ok=true;if(document.getElementById('s_d').value!==TODAY){showErr('err_sd');ok=false;}else clearErr('err_sd');if(!document.getElementById('s_dest').value){showErr('err_sdest');ok=false;}else clearErr('err_sdest');return ok;},
      save:()=>{sd.deliveryDate=document.getElementById('s_d').value;sd.temp=document.getElementById('s_t').value;sd.condition=document.getElementById('s_c').value;sd.destination=document.getElementById('s_dest').value;}},
     {validate:()=>{if(!hasImg('s_ti')){showErr('err_s_ti');return false;}return true;},save:()=>{sd.transImg=getImg('s_ti');}},
     {validate:()=>{if(!hasImg('s_pi')){showErr('err_s_pi');return false;}return true;},
      save:()=>{
        sd.packImg=getImg('s_pi');b.supply={...sd};b.status='supply_done';
-       b.prices.supply=document.getElementById('s_price').value;
+       b.prices.supply=sd.price||0;
        const ts=new Date().toISOString().slice(0,16).replace('T',' ');
        b.audit.push({time:ts,role:'Supplier',txt:'Transport updated',sub:'Vehicle '+sd.vehicle});
        pushNotif('Supply done — '+b.id,b.herb+' ready for manufacturer','manufacturer');
@@ -1192,14 +1203,20 @@ function createProd(id){
     {validate:()=>{let ok=true;if(!document.getElementById('m_n').value){showErr('err_mn');ok=false;}else clearErr('err_mn');if(!document.getElementById('m_b').value){showErr('err_mb');ok=false;}else clearErr('err_mb');return ok;},
      save:()=>{md.name=document.getElementById('m_n').value;md.batchNo=document.getElementById('m_b').value;}},
     {validate:()=>{if(!document.getElementById('m_i').value){showErr('err_mi');return false;}clearErr('err_mi');return true;},
-     save:()=>{md.expiry=document.getElementById('m_e').value;md.ingr=document.getElementById('m_i').value;md.units=document.getElementById('m_u').value;}},
+     save:()=>{
+       md.expiry=document.getElementById('m_e').value;
+       md.ingr=document.getElementById('m_i').value;
+       md.units=document.getElementById('m_u').value;
+       md.cost=document.getElementById('m_c').value;
+       md.retail=document.getElementById('m_r').value;
+     }},
     {validate:()=>{if(!hasImg('m_pi')){showErr('err_m_pi');return false;}return true;},save:()=>{md.procImg=getImg('m_pi');}},
     {validate:()=>{if(!hasImg('m_fi')){showErr('err_m_fi');return false;}return true;},save:()=>{md.prodImg=getImg('m_fi');}},
     {validate:()=>true,
      save:()=>{
        b.product={...md};b.status='qr_ready';DB.np++;
-       b.prices.mfg=document.getElementById('m_c').value;
-       b.prices.retail=document.getElementById('m_r').value;
+       b.prices.mfg=md.cost||0;
+       b.prices.retail=md.retail||0;
        
        const aiScore = parseFloat(document.getElementById('m_ai_score').value);
        const aiReport = document.getElementById('m_ai_report').value;
